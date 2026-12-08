@@ -20,9 +20,9 @@
 
 <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="843.0" prefWidth="1023.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <TabPane prefHeight="757.0" prefWidth="915.0" tabClosingPolicy="UNAVAILABLE">
+      <TabPane fx:id="tabPane" prefHeight="757.0" prefWidth="915.0" tabClosingPolicy="UNAVAILABLE">
         <tabs>
-          <Tab closable="false" text="Untitled Tab 1">
+          <Tab fx:id="tab1" closable="false" text="Órdenes de servicio">
             <content>
               <AnchorPane minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="727.0" prefWidth="915.0">
                      <children>
@@ -36,40 +36,40 @@
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Código" />
-                                    <TextField maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
+                                    <TextField fx:id="txtCodigo" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
                                  </children>
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Cliente   " />
-                                    <ComboBox prefWidth="150.0" />
+                                    <ComboBox fx:id="cbCliente" prefWidth="150.0" />
                                  </children>
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Fecha de ingreso" />
-                                    <TextField maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
+                                    <TextField fx:id="txtFecha" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
                                  </children>
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Tipo de servicio" />
-                                    <ComboBox prefWidth="150.0" />
+                                    <ComboBox fx:id="cbTservicio" prefWidth="150.0" />
                                  </children>
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Modalidad" />
-                                    <ComboBox prefWidth="150.0" />
+                                    <ComboBox fx:id="cbModalidad" prefWidth="150.0" />
                                  </children>
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="414.0">
                                  <children>
                                     <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="100.0" text="Estado" />
-                                    <TextField maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
+                                    <TextField fx:id="txtEstado" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="150.0" />
                                  </children>
                               </HBox>
-                              <StackPane alignment="TOP_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="146.0" prefWidth="309.0">
+                              <StackPane fx:id="stackDatoVariable" alignment="TOP_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="146.0" prefWidth="309.0">
                                  <VBox.margin>
                                     <Insets />
                                  </VBox.margin>
@@ -104,13 +104,13 @@
                                           <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="230.0">
                                              <children>
                                                 <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="87.0" text="Categoría" />
-                                                <ComboBox prefWidth="150.0" />
+                                                <ComboBox fx:id="cbCategoria" prefWidth="150.0" />
                                              </children>
                                           </HBox>
                                           <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="30.0" prefWidth="230.0">
                                              <children>
                                                 <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="87.0" text="Cantidad" />
-                                                <Spinner />
+                                                <Spinner fx:id="spCantidad" />
                                              </children>
                                           </HBox>
                                           <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="286.0" text=" Una sola categoria por orden. Para otras categorias," />
@@ -129,34 +129,34 @@
                                     <HBox prefHeight="100.0" prefWidth="200.0">
                                        <children>
                                           <Label prefHeight="27.0" prefWidth="222.0" text="Valor base" />
-                                          <Label prefHeight="27.0" prefWidth="222.0" text="-" />
+                                          <Label fx:id="lblValoBase" prefHeight="27.0" prefWidth="222.0" text="-" />
                                        </children>
                                     </HBox>
                                     <HBox prefHeight="100.0" prefWidth="200.0">
                                        <children>
                                           <Label prefHeight="27.0" prefWidth="222.0" text="Descuento" />
-                                          <Label prefHeight="27.0" prefWidth="222.0" text="-" />
+                                          <Label fx:id="lblDescuento" prefHeight="27.0" prefWidth="222.0" text="-" />
                                        </children>
                                     </HBox>
                                     <HBox prefHeight="100.0" prefWidth="200.0">
                                        <children>
                                           <Label prefHeight="27.0" prefWidth="222.0" text="Recargo express" />
-                                          <Label prefHeight="27.0" prefWidth="222.0" text="-" />
+                                          <Label fx:id="lblExpress" prefHeight="27.0" prefWidth="222.0" text="-" />
                                        </children>
                                     </HBox>
                                     <Separator prefWidth="200.0" />
                                     <HBox prefHeight="100.0" prefWidth="200.0">
                                        <children>
-                                          <Label prefHeight="27.0" prefWidth="222.0" text="Valor fianl" />
-                                          <Label prefHeight="27.0" prefWidth="222.0" text="-" />
+                                          <Label prefHeight="27.0" prefWidth="222.0" text="Valor final" />
+                                          <Label fx:id="lblFinal" prefHeight="27.0" prefWidth="222.0" text="-" />
                                        </children>
                                     </HBox>
                                  </children>
                               </VBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="44.0" prefWidth="284.0">
                                  <children>
-                                    <Button mnemonicParsing="false" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
-                                    <Button mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
+                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
+                                    <Button fx:id="btnLimpiar" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="7.0" />
                                        </HBox.margin>
@@ -171,22 +171,22 @@
                               <Insets left="20.0" top="5.0" />
                            </padding>
                         </VBox>
-                        <TableView layoutX="309.0" layoutY="-2.0" prefHeight="730.0" prefWidth="714.0">
+                        <TableView fx:id="tvOrdn" layoutX="309.0" layoutY="-2.0" prefHeight="730.0" prefWidth="714.0">
                           <columns>
-                            <TableColumn prefWidth="85.5999755859375" text="Codigo" />
-                            <TableColumn prefWidth="135.20001220703125" text="Cliente" />
-                              <TableColumn prefWidth="88.0" text="Fecha" />
-                              <TableColumn prefWidth="108.00006103515625" text="Servicio" />
-                              <TableColumn prefWidth="109.5999755859375" text="Modalidad" />
-                              <TableColumn prefWidth="74.39996337890625" text="Estado" />
-                              <TableColumn maxWidth="182.39999999999998" minWidth="69.60009765625" prefWidth="116.0" text="Valor final" />
+                            <TableColumn fx:id="columCodigo" prefWidth="85.5999755859375" text="Codigo" />
+                            <TableColumn fx:id="columCliente" prefWidth="135.20001220703125" text="Cliente" />
+                              <TableColumn fx:id="columFecha" prefWidth="88.0" text="Fecha" />
+                              <TableColumn fx:id="columServicio" prefWidth="108.00006103515625" text="Servicio" />
+                              <TableColumn fx:id="columModalidad" prefWidth="109.5999755859375" text="Modalidad" />
+                              <TableColumn fx:id="columEstado" prefWidth="74.39996337890625" text="Estado" />
+                              <TableColumn fx:id="columValor" maxWidth="182.39999999999998" minWidth="69.60009765625" prefWidth="116.0" text="Valor final" />
                           </columns>
                         </TableView>
                      </children>
                   </AnchorPane>
             </content>
           </Tab>
-          <Tab text="Untitled Tab 2">
+          <Tab fx:id="tab2" text="Clientes">
             <content>
               <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="728.0" prefWidth="915.0" />
             </content>
