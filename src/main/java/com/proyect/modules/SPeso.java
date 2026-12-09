@@ -8,6 +8,11 @@ public class SPeso extends Servicio implements ICalculos{
     private double descuento;
     private double recargoExpress;
 
+    // Variables locales
+    private double total;
+    private static final double DESCUENTO = 0.1;
+    private static final double RECARGO = 0.2;
+
     // Constructores
     public SPeso(){}
     public SPeso(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, double peso) {
@@ -35,18 +40,33 @@ public class SPeso extends Servicio implements ICalculos{
     public double getRecargoExpress() { return recargoExpress; }
     public void setRecargoExpress(double recargoExpress) { this.recargoExpress = recargoExpress; }
 
+    public double getTotal() { return total; }
+    public void setTotal(double total) { this.total = total; }
+
+    public double getDESCUENTO() { return DESCUENTO; }
+    public double getRECARGO() { return RECARGO; }
+
+    // Metodos de Interfaz
     @Override
     public double calculoDescuento() {
+        if(getValorBase() >= 30000){
+            return getValorBase() * DESCUENTO;
+        }
         return 0;
     }
 
     @Override
     public double calculoRecargo() {
+        if(getModalidad().equals(EModalidad.EXPRESS)){
+            return getValorBase() * RECARGO;
+        }
         return 0;
     }
 
     @Override
-    public double calculoValorFinal() {
-        return 0;
+    public void calculoValorFinal() {
+        double desc = calculoDescuento();
+        double recargo = calculoRecargo();
+        setTotal(getValorBase() - desc + recargo);
     }
 }
