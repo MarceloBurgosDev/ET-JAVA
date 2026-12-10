@@ -15,15 +15,18 @@ public class SPeso extends Servicio implements ICalculos{
 
     // Constructores
     public SPeso(){}
-    public SPeso(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, double peso) {
-        super(codigo, fechaIngreso, servicio, modalidad, estado);
+    public SPeso(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad,
+                 EEstado estado, Cliente cliente, double peso) {
+        super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
         setPeso(peso);
+        setValorBase();
+        calculoValorFinal();
     }
 
     // Getters y Setters
     public double getPeso() { return peso; }
     public void setPeso(double peso) throws IllegalArgumentException {
-        if (peso<= 1){
+        if (peso>= 1){
             this.peso = peso;
         }
         else {
@@ -50,7 +53,7 @@ public class SPeso extends Servicio implements ICalculos{
     @Override
     public double calculoDescuento() {
         if(getValorBase() >= 30000){
-            return getValorBase() * DESCUENTO;
+            return getValorBase() * getDESCUENTO();
         }
         return 0;
     }
@@ -58,7 +61,7 @@ public class SPeso extends Servicio implements ICalculos{
     @Override
     public double calculoRecargo() {
         if(getModalidad().equals(EModalidad.EXPRESS)){
-            return getValorBase() * RECARGO;
+            return getValorBase() * getRECARGO();
         }
         return 0;
     }
@@ -67,6 +70,6 @@ public class SPeso extends Servicio implements ICalculos{
     public void calculoValorFinal() {
         double desc = calculoDescuento();
         double recargo = calculoRecargo();
-        setTotal(getValorBase() - desc + recargo);
+       setTotal(getValorBase() - desc + recargo);
     }
 }

@@ -1,14 +1,128 @@
 package com.proyect.controller;
 
+import com.proyect.dao.DAO;
+import com.proyect.modules.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.StackPane;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.List;
 
 public class Controller {
-    @FXML
-    private Label welcomeText;
+    // ---------- Tabs ----------
+    @FXML private TabPane tabPane;
+    @FXML private Tab tab1;
+    @FXML private Tab tab2;
+    @FXML private StackPane stackDatoVariable;
 
-    @FXML
-    protected void onHelloButtonClick() {
-        welcomeText.setText("Welcome to JavaFX Application!");
+    // ---------- Botones: Órdenes ----------
+    @FXML private Button btnRegistrar;
+    @FXML private Button btnModificar;
+    @FXML private Button btnEliminar;
+    @FXML private Button btnLimpiar;
+    @FXML private Button btnBuscar;
+    @FXML private Button btnLimpiarfiltro;
+    @FXML private Button btnRestablecer;
+    @FXML private Button btnMarcarEntrega;
+
+    // ---------- Botones: Clientes ----------
+    @FXML private Button btnRegistrarCliente;
+    @FXML private Button btnModificarCliente;
+    @FXML private Button btnEliminarCliente;
+    @FXML private Button btnLimpiarCliente;
+    @FXML private Button btnBuscarCliente;
+    @FXML private Button btnLimpiarFiltroCliente;
+
+    // ---------- ComboBox ----------
+    @FXML private ComboBox<Cliente> cbCliente;
+    @FXML private ComboBox<?> cbCategoria;
+    @FXML private ComboBox<ETipoServicio> cbTservicio;
+    @FXML private ComboBox<EModalidad> cbModalidad;
+    @FXML private ComboBox<?> cbFiltro;
+
+    // ---------- Spinner ----------
+    @FXML private Spinner<?> spCantidad;
+
+    // ---------- TextField: Órdenes ----------
+    @FXML private TextField txtCodigo;
+    @FXML private TextField txtFecha;
+    @FXML private TextField txtEstado;
+    @FXML private TextField txtBusqueda;
+
+    // ---------- TextField: Clientes ----------
+    @FXML private TextField txtRut;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtApellido;
+    @FXML private TextField txtTelefono;
+    @FXML private TextField txtCorreo;
+    @FXML private TextField txtBusquedaCliente;
+
+    // ---------- Labels ----------
+    @FXML private Label lblValoBase;
+    @FXML private Label lblExpress;
+    @FXML private Label lblDescuento;
+    @FXML private Label lblTotal;
+    @FXML private Label lblFinal;
+    @FXML private Label lblOrdenesVisibles;
+
+    // ---------- Tabla 1: Órdenes ----------
+    @FXML private TableView<Servicio> tvOrdn;
+    @FXML private TableColumn<?, ?> columCodigo;
+    @FXML private TableColumn<?, ?> columCliente;
+    @FXML private TableColumn<?, ?> columServicio;
+    @FXML private TableColumn<?, ?> columModalidad;
+    @FXML private TableColumn<?, ?> columFecha;
+    @FXML private TableColumn<?, ?> columEstado;
+    @FXML private TableColumn<?, ?> columValor;
+
+    // ---------- Tabla 2: Clientes ----------
+    @FXML private TableView<?> tvClientes;
+    @FXML private TableColumn<?, ?> columRut;
+    @FXML private TableColumn<?, ?> columNombre;
+    @FXML private TableColumn<?, ?> columApellido;
+    @FXML private TableColumn<?, ?> columTelefono;
+    @FXML private TableColumn<?, ?> columCorreo;
+
+
+    public ObservableList<Servicio> listaServicios;
+    public ObservableList<Cliente> listaClientes;
+
+    Cliente cliente = new Cliente();
+    SPeso sPeso = new SPeso();
+    SSeco sSeco = new SSeco();
+
+    @FXML public void initialize() throws SQLException, IOException {
+        cbModalidad.getItems().setAll(EModalidad.values());
+        cbTservicio.getItems().setAll(ETipoServicio.values());
+
+        //Columnas tabla 1: Ordenes
+        columCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        columCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
+        columFecha.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
+        columServicio.setCellValueFactory(new PropertyValueFactory<>("servicio"));
+        columModalidad.setCellValueFactory(new PropertyValueFactory<>("modalidad"));
+        columEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        columValor.setCellValueFactory(new PropertyValueFactory<>("total"));
+
+
+        listaServicios = FXCollections.observableArrayList();
+        listaClientes = FXCollections.observableArrayList();
+
+        tvOrdn.setItems(listaServicios);
+        obtenerDatos();
     }
+
+    public void obtenerDatos(){
+        DAO dao = new DAO();
+        List<Servicio> data = dao.obtenerTodos();
+        listaServicios.setAll(data);
+    }
+
+
+
 }

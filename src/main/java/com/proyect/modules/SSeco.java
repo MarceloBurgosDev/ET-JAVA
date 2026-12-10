@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public class SSeco extends Servicio implements ICalculos {
 
     // Variables
-    private final int valorCategoria; // Valor fijo de categoria
+    private int valorCategoria; // Valor fijo de categoria
     private int cantidad; // Cantidad de veces que se multiplica al valor de la categoria
 
     private double valorBase; // Nace de valorCategoria x cantidad.
@@ -16,8 +16,9 @@ public class SSeco extends Servicio implements ICalculos {
     private static final double RECARGO = 0.2;
 
     // Constructor
-    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, int valorCategoria, int cantidad) {
-        super(codigo, fechaIngreso, servicio, modalidad, estado);
+    public SSeco() {}
+    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int valorCategoria, int cantidad) {
+        super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
         this.valorCategoria = valorCategoria;
         this.cantidad = cantidad;
     }

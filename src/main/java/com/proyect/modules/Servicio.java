@@ -1,6 +1,9 @@
 package com.proyect.modules;
 
+import com.proyect.dao.DAO;
+
 import java.time.LocalDate;
+import java.util.List;
 
 public abstract class Servicio {
     private String codigo;
@@ -8,16 +11,17 @@ public abstract class Servicio {
     private ETipoServicio servicio;
     private EModalidad modalidad;
     private EEstado estado;
-
+    private Cliente cliente;
     // Constructor
     public Servicio() {}
 
-    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado) {
+    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) {
         this.codigo = codigo;
         this.fechaIngreso = fechaIngreso;
         this.servicio = servicio;
         this.modalidad = modalidad;
         this.estado = estado;
+        this.cliente = cliente;
     }
 
     // Getters y Setters
@@ -36,6 +40,12 @@ public abstract class Servicio {
     public EEstado getEstado() { return estado; }
     public void setEstado(EEstado estado) { this.estado = estado; }
 
+    public Cliente getCliente() { return cliente; }
+    public void setCliente(Cliente cliente) { this.cliente = cliente; }
+
+    public String getNombreCliente() {
+        return cliente.getNombres() + " " + cliente.getApellidos();
+    }
 
     // Metodos
     public void cambioEstado(){
