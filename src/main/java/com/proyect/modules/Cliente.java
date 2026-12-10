@@ -5,11 +5,11 @@ public class Cliente {
     private String nombres;
     private String apellidos;
     private String email;
-    private int telefono;
+    private String telefono;
 
 
 
-    public Cliente(String rut, String nombres, String apellidos, String email, int telefono) {
+    public Cliente(String rut, String nombres, String apellidos, String email, String telefono) {
         setRut(rut);
         this.nombres = nombres;
         this.apellidos = apellidos;
@@ -56,11 +56,11 @@ public class Cliente {
         this.email = email;
     }
 
-    public int getTelefono() {
+    public String getTelefono() {
         return telefono;
     }
 
-    public void setTelefono(int telefono) {
+    public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
 }

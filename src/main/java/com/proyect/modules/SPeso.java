@@ -32,7 +32,7 @@ public class SPeso extends Servicio implements ICalculos{
     }
 
     public double getValorBase() { return valorBase; }
-    public void setValorBase() { this.valorBase = this.peso * 3500; }
+    public void setValorBase() { this.valorBase = getPeso() * 3500; }
 
     public double getDescuento() { return descuento; }
     public void setDescuento(double descuento) { this.descuento = descuento; }

@@ -5,9 +5,10 @@ import java.time.LocalDate;
 public class SSeco extends Servicio implements ICalculos {
 
     // Variables
-    private int valorCategoria;
-    private int cantidad;
-    private double valorBase;
+    private final int valorCategoria; // Valor fijo de categoria
+    private int cantidad; // Cantidad de veces que se multiplica al valor de la categoria
+
+    private double valorBase; // Nace de valorCategoria x cantidad.
 
     // Variables locales
     private double total;
@@ -15,22 +16,21 @@ public class SSeco extends Servicio implements ICalculos {
     private static final double RECARGO = 0.2;
 
     // Constructor
-    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, int valorCategoria, int cantidad, int valorBase) {
+    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, int valorCategoria, int cantidad) {
         super(codigo, fechaIngreso, servicio, modalidad, estado);
         this.valorCategoria = valorCategoria;
         this.cantidad = cantidad;
-        this.valorBase = valorBase;
     }
 
     // Getters y Setters
     public int getValorCategoria() { return valorCategoria; }
-    public void setValorCategoria(int valorCategoria) { this.valorCategoria = valorCategoria; }
+    //public void setValorCategoria(int valorCategoria) { this.valorCategoria = valorCategoria; }
 
     public int getCantidad() { return cantidad; }
     public void setCantidad(int cantidad) { this.cantidad = cantidad; }
 
     public double getValorBase() { return valorBase; }
-    public void setValorBase(double valorBase) { this.valorBase = valorBase; }
+    public void setValorBase(double valorBase) { this.valorBase = getValorCategoria() * getCantidad(); }
 
     public double getTotal() { return total; }
     public void setTotal(double total) { this.total = total; }
@@ -56,7 +56,7 @@ public class SSeco extends Servicio implements ICalculos {
     }
 
     @Override
-    public void calculoValorFinal() {
+    public void calculoValorFinal() { // Arroja el total del servicio
         double desc = calculoDescuento();
         double recargo = calculoRecargo();
         setTotal(getValorBase() - desc + recargo);
