@@ -8,6 +8,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -72,6 +73,10 @@ public class Controller {
     @FXML private Label lblFinal;
     @FXML private Label lblOrdenesVisibles;
 
+    // ---------- VBox ----------
+    @FXML private VBox vbDatosPeso;
+    @FXML private VBox vbDatosSeco;
+
     // ---------- Tabla 1: Órdenes ----------
     @FXML private TableView<Servicio> tvOrdn;
     @FXML private TableColumn<?, ?> columCodigo;
@@ -106,6 +111,15 @@ public class Controller {
         cbModalidad.getItems().setAll(EModalidad.values());
         cbTservicio.getItems().setAll(ETipoServicio.values());
 
+        // Evento para cambio de VBOX
+        cbTservicio.valueProperty().addListener((obs, anterior, nuevo) ->{
+           if (nuevo != null){
+               cambiarVistaServicio(nuevo);
+           }
+        });
+
+        cbTservicio.getSelectionModel().selectFirst();
+
         //Columnas tabla 1: Ordenes
         columCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         columCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
@@ -139,6 +153,19 @@ public class Controller {
 
         txtFecha.setText(toString());
         txtFecha.setEditable(false);
+        
+    }
+
+    private void cambiarVistaServicio(ETipoServicio nuevo) {
+        boolean esSeco = (nuevo == ETipoServicio.SECO);
+
+        vbDatosSeco.setVisible(esSeco);
+        vbDatosSeco.setManaged(esSeco);
+        vbDatosSeco.setDisable(!esSeco);
+
+        vbDatosPeso.setVisible(!esSeco);
+        vbDatosPeso.setManaged(!esSeco);
+        vbDatosPeso.setDisable(esSeco);
     }
 
     public void obtenerDatos(){

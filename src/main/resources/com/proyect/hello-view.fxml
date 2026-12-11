@@ -17,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:controller="com.proyect.controller.Controller" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="843.0" prefWidth="1044.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:controller="com.proyect.controller.Controller" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="843.0" prefWidth="1044.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
    <children>
       <Label prefHeight="28.0" prefWidth="916.0" text="Registro y administración de servicios">
          <font>
@@ -53,10 +53,10 @@
          </children>
       </HBox>
       <TabPane fx:id="tabPane" prefHeight="757.0" prefWidth="915.0" tabClosingPolicy="UNAVAILABLE">
-        <tabs>
-          <Tab fx:id="tab1" closable="false" text="Órdenes de servicio">
-            <content>
-              <AnchorPane minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="727.0" prefWidth="915.0">
+         <tabs>
+            <Tab fx:id="tab1" closable="false" text="Órdenes de servicio">
+               <content>
+                  <AnchorPane minHeight="-Infinity" minWidth="-Infinity" nodeOrientation="LEFT_TO_RIGHT" prefHeight="727.0" prefWidth="915.0">
                      <children>
                         <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="730.0" prefWidth="300.0" spacing="10.0">
                            <children>
@@ -106,7 +106,8 @@
                                     <Insets />
                                  </VBox.margin>
                                  <children>
-                                    <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="147.0" prefWidth="277.0">
+                                    <!-- Panel: lavado por peso -->
+                                    <VBox fx:id="vbDatosPeso" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="147.0" prefWidth="277.0" StackPane.alignment="TOP_LEFT">
                                        <children>
                                           <Label prefHeight="34.0" prefWidth="222.0" text="Datos del lavado por peso">
                                              <font>
@@ -116,7 +117,7 @@
                                           <HBox prefHeight="30.0" prefWidth="435.0">
                                              <children>
                                                 <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="87.0" text="Peso (kg)" />
-                                                <Spinner editable="true" fx:id="spPeso"/>
+                                                <Spinner fx:id="spPeso" editable="true" />
                                              </children>
                                           </HBox>
                                           <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="114.0" text="Tarifa: $3500 por kg">
@@ -126,7 +127,8 @@
                                           </Label>
                                        </children>
                                     </VBox>
-                                    <VBox disable="true" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="146.0" prefWidth="280.0" visible="false" StackPane.alignment="TOP_LEFT">
+                                    <!-- Panel: lavado en seco -->
+                                    <VBox fx:id="vbDatosSeco" disable="true" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="146.0" prefWidth="280.0" visible="false" StackPane.alignment="TOP_LEFT">
                                        <children>
                                           <Label prefHeight="27.0" prefWidth="222.0" text="Datos del lavado en seco">
                                              <font>
@@ -154,6 +156,7 @@
                                     </VBox>
                                  </children>
                               </StackPane>
+                              <!-- Detalle de cobro: siempre visible -->
                               <VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="165.0" prefWidth="279.0">
                                  <children>
                                     <Label prefHeight="27.0" prefWidth="222.0" text="Detalle de cobro">
@@ -190,7 +193,7 @@
                               </VBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="44.0" prefWidth="284.0">
                                  <children>
-                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" onAction="#crearSPeso" />
+                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#crearSPeso" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
                                     <Button fx:id="btnLimpiar" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="7.0" />
@@ -206,6 +209,7 @@
                               <Insets left="20.0" top="5.0" />
                            </padding>
                         </VBox>
+                        <!-- Tabla de órdenes: siempre visible -->
                         <VBox layoutX="303.0" layoutY="-1.0" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="702.0" prefWidth="720.0">
                            <children>
                               <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="178.0" text="Órdenes registradas">
@@ -244,15 +248,15 @@
                                  </VBox.margin>
                               </HBox>
                               <TableView fx:id="tvOrdn" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="547.0" prefWidth="715.0">
-                                <columns>
-                                  <TableColumn fx:id="columCodigo" prefWidth="85.5999755859375" text="Codigo" />
-                                  <TableColumn fx:id="columCliente" prefWidth="135.20001220703125" text="Cliente" />
+                                 <columns>
+                                    <TableColumn fx:id="columCodigo" prefWidth="85.5999755859375" text="Codigo" />
+                                    <TableColumn fx:id="columCliente" prefWidth="135.20001220703125" text="Cliente" />
                                     <TableColumn fx:id="columFecha" prefWidth="88.0" text="Fecha" />
                                     <TableColumn fx:id="columServicio" prefWidth="108.00006103515625" text="Servicio" />
                                     <TableColumn fx:id="columModalidad" prefWidth="109.5999755859375" text="Modalidad" />
                                     <TableColumn fx:id="columEstado" prefWidth="91.9998779296875" text="Estado" />
                                     <TableColumn fx:id="columValor" maxWidth="-Infinity" minWidth="100.0" prefWidth="-1.0" text="Valor final" />
-                                </columns>
+                                 </columns>
                                  <VBox.margin>
                                     <Insets left="10.0" />
                                  </VBox.margin>
@@ -315,11 +319,11 @@
                         <Separator layoutX="297.0" layoutY="-75.0" orientation="VERTICAL" prefHeight="754.0" prefWidth="0.0" />
                      </children>
                   </AnchorPane>
-            </content>
-          </Tab>
-          <Tab fx:id="tab2" text="Clientes">
-            <content>
-              <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="728.0" prefWidth="915.0">
+               </content>
+            </Tab>
+            <Tab fx:id="tab2" text="Clientes">
+               <content>
+                  <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="728.0" prefWidth="915.0">
                      <children>
                         <VBox layoutX="14.0" layoutY="14.0" prefHeight="707.0" prefWidth="265.0">
                            <children>
@@ -331,7 +335,7 @@
                               <HBox prefHeight="26.0" prefWidth="244.0">
                                  <children>
                                     <Label prefHeight="18.0" prefWidth="150.0" text="rut" />
-                                    <TextField fx:id="txtRut" promptText="12345678.k" />
+                                    <TextField fx:id="txtRut" promptText="12345678-k" />
                                  </children>
                                  <VBox.margin>
                                     <Insets top="10.0" />
@@ -380,7 +384,7 @@
                               </Label>
                               <HBox prefHeight="32.0" prefWidth="310.0">
                                  <children>
-                                    <Button fx:id="btnRegistrarCliente" onAction="#crearUsuario" mnemonicParsing="false" prefHeight="26.0" prefWidth="198.0" text="Registrar cliente">
+                                    <Button fx:id="btnRegistrarCliente" mnemonicParsing="false" onAction="#crearUsuario" prefHeight="26.0" prefWidth="198.0" text="Registrar cliente">
                                        <HBox.margin>
                                           <Insets />
                                        </HBox.margin>
@@ -423,13 +427,13 @@
                                  </VBox.margin>
                               </HBox>
                               <TableView fx:id="tvClientes" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="373.0" prefWidth="700.0">
-                                <columns>
-                                  <TableColumn fx:id="columRut" prefWidth="100.0" text="Rut" />
-                                  <TableColumn fx:id="columNombre" prefWidth="100.0" text="Nombres" />
+                                 <columns>
+                                    <TableColumn fx:id="columRut" prefWidth="100.0" text="Rut" />
+                                    <TableColumn fx:id="columNombre" prefWidth="100.0" text="Nombres" />
                                     <TableColumn fx:id="columApellido" prefWidth="150.0" text="Apellidos" />
                                     <TableColumn fx:id="columTelefono" minWidth="-Infinity" prefWidth="150.0" text="Telefono" />
                                     <TableColumn fx:id="columCorreo" maxWidth="200.0" minWidth="-Infinity" prefWidth="200.0" text="Correo electronico" />
-                                </columns>
+                                 </columns>
                               </TableView>
                            </children>
                         </VBox>
@@ -446,9 +450,9 @@
                         </HBox>
                      </children>
                   </AnchorPane>
-            </content>
-          </Tab>
-        </tabs>
+               </content>
+            </Tab>
+         </tabs>
       </TabPane>
    </children>
 </VBox>
