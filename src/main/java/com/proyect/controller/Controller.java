@@ -83,7 +83,7 @@ public class Controller {
     @FXML private TableColumn<?, ?> columValor;
 
     // ---------- Tabla 2: Clientes ----------
-    @FXML private TableView<?> tvClientes;
+    @FXML private TableView<Cliente> tvClientes;
     @FXML private TableColumn<?, ?> columRut;
     @FXML private TableColumn<?, ?> columNombre;
     @FXML private TableColumn<?, ?> columApellido;
@@ -101,6 +101,7 @@ public class Controller {
     @FXML public void initialize() throws SQLException, IOException {
         cbModalidad.getItems().setAll(EModalidad.values());
         cbTservicio.getItems().setAll(ETipoServicio.values());
+
         //Columnas tabla 1: Ordenes
         columCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         columCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
@@ -110,18 +111,29 @@ public class Controller {
         columEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
         columValor.setCellValueFactory(new PropertyValueFactory<>("total"));
 
+        // Columnas tabla 2: Clientes
+        columRut.setCellValueFactory(new PropertyValueFactory<>("rut"));
+        columNombre.setCellValueFactory(new PropertyValueFactory<>("nombres"));
+        columApellido.setCellValueFactory(new PropertyValueFactory<>("apellidos"));
+        columTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
+        columCorreo.setCellValueFactory(new PropertyValueFactory<>("email"));
 
         listaServicios = FXCollections.observableArrayList();
         listaClientes = FXCollections.observableArrayList();
-        cbCliente.getItems().setAll(listaClientes); // Falta implementar la obtencion de los clientes
+
         tvOrdn.setItems(listaServicios);
+        tvClientes.setItems(listaClientes);
         obtenerDatos();
+
+        cbCliente.getItems().setAll(listaClientes);
     }
 
     public void obtenerDatos(){
         DAO dao = new DAO();
-        List<Servicio> data = dao.obtenerTodos();
-        listaServicios.setAll(data);
+        List<Servicio> dataS = dao.obtenerTodosServicios();
+        List<Cliente> dataC = dao.obtenerDataCliente();
+        listaServicios.setAll(dataS);
+        listaClientes.setAll(dataC);
     }
 
     public void crearSPeso() throws SQLException, IOException {

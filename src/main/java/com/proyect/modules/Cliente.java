@@ -63,4 +63,12 @@ public class Cliente {
     public void setTelefono(String telefono) {
         this.telefono = telefono;
     }
+
+    @Override
+    public String toString() {
+        final StringBuilder sb = new StringBuilder("");
+        sb.append(nombres).append(' ');
+        sb.append(apellidos);
+        return sb.toString();
+    }
 }

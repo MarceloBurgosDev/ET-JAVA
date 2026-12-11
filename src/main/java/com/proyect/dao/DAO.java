@@ -9,7 +9,33 @@ import java.util.List;
 
 public class DAO {
 
-    // ---------- Servicios por peso ----------
+    // SELECT CLIENTES
+    public List<Cliente> obtenerDataCliente(){
+        List<Cliente> lista = new ArrayList<>();
+        final String sql = """
+                SELECT * FROM cliente;
+                """;
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                lista.add(new Cliente(
+                        rs.getString("run"),
+                        rs.getString("nombres_cliente"),
+                        rs.getString("apellidos_cliente"),
+                        rs.getString("correo_cliente"),
+                        rs.getString("telefono_cliente")
+                        ));
+            }
+            return lista;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    // SELECT SERVICIO PESO
     public List<Servicio> obtenerDataOrdenPeso() {
         List<Servicio> lista = new ArrayList<>();
         final String sql = """
@@ -51,7 +77,7 @@ public class DAO {
         }
     }
 
-    // ---------- Servicios secos ----------
+    // SELECT SERVICIO SECO
     public List<Servicio> obtenerDataOrdenSeco() {
         List<Servicio> lista = new ArrayList<>();
         final String sql = """
@@ -94,13 +120,14 @@ public class DAO {
         }
     }
 
-    public List<Servicio> obtenerTodos() {
+    // Obtener todos los servicios en una sola lista
+    public List<Servicio> obtenerTodosServicios() {
         List<Servicio> todos = new ArrayList<>();
         todos.addAll(obtenerDataOrdenPeso());
         todos.addAll(obtenerDataOrdenSeco());
         return todos;
     }
-
+    // Metodo auxiliar para los insert de servicios
     private Cliente crearCliente(ResultSet rs) throws SQLException {
         return new Cliente(
                 rs.getString("run"),
@@ -110,7 +137,7 @@ public class DAO {
                 rs.getString("correo_cliente"));
     }
 
-    // ---------- Crear filas ----------
+    // INSERT SERVICIO PESO
     public void createPeso(SPeso peso) throws SQLException {
         final String sqlServicio = """
             INSERT INTO servicio
@@ -145,7 +172,7 @@ public class DAO {
             }
         }
     }
-
+    // INSERT SERVICIO SECO
     public void createSeco(SSeco seco) throws SQLException {
         final String sqlServicio = """
             INSERT INTO servicio
