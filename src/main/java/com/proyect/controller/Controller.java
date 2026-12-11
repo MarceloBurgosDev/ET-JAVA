@@ -11,6 +11,7 @@ import javafx.scene.layout.StackPane;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Controller {
@@ -47,6 +48,7 @@ public class Controller {
 
     // ---------- Spinner ----------
     @FXML private Spinner<?> spCantidad;
+    @FXML private Spinner<?> spPeso;
 
     // ---------- TextField: Órdenes ----------
     @FXML private TextField txtCodigo;
@@ -99,7 +101,6 @@ public class Controller {
     @FXML public void initialize() throws SQLException, IOException {
         cbModalidad.getItems().setAll(EModalidad.values());
         cbTservicio.getItems().setAll(ETipoServicio.values());
-
         //Columnas tabla 1: Ordenes
         columCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         columCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
@@ -112,7 +113,7 @@ public class Controller {
 
         listaServicios = FXCollections.observableArrayList();
         listaClientes = FXCollections.observableArrayList();
-
+        cbCliente.getItems().setAll(listaClientes); // Falta implementar la obtencion de los clientes
         tvOrdn.setItems(listaServicios);
         obtenerDatos();
     }
@@ -121,6 +122,19 @@ public class Controller {
         DAO dao = new DAO();
         List<Servicio> data = dao.obtenerTodos();
         listaServicios.setAll(data);
+    }
+
+    public void crearSPeso() throws SQLException, IOException {
+        DAO dao = new DAO();
+
+        String codigo = txtCodigo.getText();
+        LocalDate date = LocalDate.now();
+        double peso = (double) spPeso.getValue();
+        EModalidad modalidad = cbModalidad.getValue();
+        Cliente cliente = cbCliente.getValue();
+        sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
+        dao.createPeso(sPeso);
+        obtenerDatos();
     }
 
 

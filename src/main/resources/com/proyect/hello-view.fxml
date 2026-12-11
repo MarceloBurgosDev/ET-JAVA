@@ -116,7 +116,7 @@
                                           <HBox prefHeight="30.0" prefWidth="435.0">
                                              <children>
                                                 <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="87.0" text="Peso (kg)" />
-                                                <Spinner editable="true" />
+                                                <Spinner editable="true" fx:id="spPeso"/>
                                              </children>
                                           </HBox>
                                           <Label maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="114.0" text="Tarifa: $3500 por kg">
@@ -190,7 +190,7 @@
                               </VBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="44.0" prefWidth="284.0">
                                  <children>
-                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
+                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" onAction="#crearSPeso" />
                                     <Button fx:id="btnLimpiar" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="7.0" />
