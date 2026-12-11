@@ -48,7 +48,7 @@ public class Controller {
 
     // ---------- Spinner ----------
     @FXML private Spinner<?> spCantidad;
-    @FXML private Spinner<?> spPeso;
+    @FXML private Spinner<Double> spPeso;
 
     // ---------- TextField: Órdenes ----------
     @FXML private TextField txtCodigo;
@@ -100,6 +100,8 @@ public class Controller {
     SPeso sPeso = new SPeso();
     SSeco sSeco = new SSeco();
 
+    LocalDate date = LocalDate.now();
+
     @FXML public void initialize() throws SQLException, IOException {
         cbModalidad.getItems().setAll(EModalidad.values());
         cbTservicio.getItems().setAll(ETipoServicio.values());
@@ -120,6 +122,9 @@ public class Controller {
         columTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
         columCorreo.setCellValueFactory(new PropertyValueFactory<>("email"));
 
+        // Spinner
+        spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
+
         listaServicios = FXCollections.observableArrayList();
         listaClientes = FXCollections.observableArrayList();
 
@@ -128,10 +133,15 @@ public class Controller {
         obtenerDatos();
 
         cbCliente.getItems().setAll(listaClientes);
+
+        txtEstado.setText("PENDIENTE");
+        txtEstado.setEditable(false);
+
+        txtFecha.setText(toString());
+        txtFecha.setEditable(false);
     }
 
     public void obtenerDatos(){
-        DAO dao = new DAO();
         List<Servicio> dataS = dao.obtenerTodosServicios();
         List<Cliente> dataC = dao.obtenerDataCliente();
         listaServicios.setAll(dataS);
@@ -168,9 +178,15 @@ public class Controller {
         double peso = (double) spPeso.getValue();
         EModalidad modalidad = cbModalidad.getValue();
         Cliente cliente = cbCliente.getValue();
-        sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
-        dao.createPeso(sPeso);
-        obtenerDatos();
+        try{
+            sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
+            dao.createPeso(sPeso);
+            obtenerDatos();
+        }
+        catch (IllegalArgumentException e){
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        }
+
     }
 
 
@@ -182,5 +198,10 @@ public class Controller {
     }
 
 
-
+    @Override
+    public String toString() {
+        final StringBuilder sb = new StringBuilder("");
+        sb.append(date);
+        return sb.toString();
+    }
 }

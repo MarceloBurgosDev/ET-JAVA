@@ -191,6 +191,7 @@ public class DAO {
 
                 con.commit();
             } catch (SQLException e) {
+                con.rollback();
                 throw e;
             }
         }
