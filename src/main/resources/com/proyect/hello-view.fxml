@@ -380,7 +380,7 @@
                               </Label>
                               <HBox prefHeight="32.0" prefWidth="310.0">
                                  <children>
-                                    <Button fx:id="btnRegistrarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="198.0" text="Registrar cliente">
+                                    <Button fx:id="btnRegistrarCliente" onAction="#crearUsuario" mnemonicParsing="false" prefHeight="26.0" prefWidth="198.0" text="Registrar cliente">
                                        <HBox.margin>
                                           <Insets />
                                        </HBox.margin>

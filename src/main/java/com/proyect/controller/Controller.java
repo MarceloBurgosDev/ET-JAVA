@@ -94,6 +94,8 @@ public class Controller {
     public ObservableList<Servicio> listaServicios;
     public ObservableList<Cliente> listaClientes;
 
+    DAO dao = new DAO();
+
     Cliente cliente = new Cliente();
     SPeso sPeso = new SPeso();
     SSeco sSeco = new SSeco();
@@ -136,9 +138,31 @@ public class Controller {
         listaClientes.setAll(dataC);
     }
 
-    public void crearSPeso() throws SQLException, IOException {
-        DAO dao = new DAO();
+    public void crearUsuario(){
+        for (Cliente cl : listaClientes){
+            if (cl.getRut().equals(txtRut.getText())){
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR: El run ya existe", "Run ingresado ya existe en la base de datos.\nIntente con otro run.");
+            } else if (cl.getEmail().equals(txtCorreo.getText())) {
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR: Email ya existente", "El email ingresado ya existe en la base de datos.\nIntente con otro email.");
+            }
+        }
 
+        try {
+            cliente = new Cliente(txtRut.getText(),txtNombre.getText(),txtApellido.getText(), txtCorreo.getText(), txtTelefono.getText());
+            dao.insertCliente(cliente);
+            mostrarAlerta(Alert.AlertType.CONFIRMATION, "EXITO", "Se ha creado corerctamente el cliente");
+            listaClientes.add(cliente);
+            obtenerDatos();
+            cbCliente.getItems().setAll(listaClientes);
+        }
+        catch (IllegalArgumentException e){
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR AL CREAR CLIENTE", e.getMessage());
+        }
+    }
+
+
+
+    public void crearSPeso() throws SQLException, IOException {
         String codigo = txtCodigo.getText();
         LocalDate date = LocalDate.now();
         double peso = (double) spPeso.getValue();
@@ -147,6 +171,14 @@ public class Controller {
         sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
         dao.createPeso(sPeso);
         obtenerDatos();
+    }
+
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
     }
 
 

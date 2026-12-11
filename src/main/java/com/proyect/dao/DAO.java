@@ -34,6 +34,29 @@ public class DAO {
         }
     }
 
+    // INSERT CLIENTES
+    public void insertCliente(Cliente cliente){
+        final String sql = """
+                    INSERT INTO cliente (run, nombres_cliente,apellidos_cliente, correo_cliente, telefono_cliente)
+                    VALUES(?, ?, ?, ?, ?);
+                """;
+
+        try(Connection conexion = Conexion.conectar();
+            PreparedStatement ps = conexion.prepareStatement(sql);) {
+
+            ps.setString(1, cliente.getRut());
+            ps.setString(2, cliente.getNombres());
+            ps.setString(3, cliente.getApellidos());
+            ps.setString(4, cliente.getEmail());
+            ps.setString(5, cliente.getTelefono());
+
+            ps.executeUpdate();
+            conexion.close();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     // SELECT SERVICIO PESO
     public List<Servicio> obtenerDataOrdenPeso() {
