@@ -193,8 +193,8 @@
                               </VBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="44.0" prefWidth="284.0">
                                  <children>
-                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#crearSPeso" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
-                                    <Button fx:id="btnLimpiar" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
+                                    <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#selectServicio" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
+                                    <Button fx:id="btnLimpiar" onAction="#limpiarDatos" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="7.0" />
                                        </HBox.margin>
@@ -389,7 +389,7 @@
                                           <Insets />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarCliente" mnemonicParsing="false" text="Limpiar">
+                                    <Button fx:id="btnLimpiarCliente" onAction="#limpiarDatos" mnemonicParsing="false" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="5.0" />
                                        </HBox.margin>

@@ -42,13 +42,13 @@ public class Controller {
 
     // ---------- ComboBox ----------
     @FXML private ComboBox<Cliente> cbCliente;
-    @FXML private ComboBox<?> cbCategoria;
+    @FXML private ComboBox<String> cbCategoria;
     @FXML private ComboBox<ETipoServicio> cbTservicio;
     @FXML private ComboBox<EModalidad> cbModalidad;
     @FXML private ComboBox<?> cbFiltro;
 
     // ---------- Spinner ----------
-    @FXML private Spinner<?> spCantidad;
+    @FXML private Spinner<Integer> spCantidad;
     @FXML private Spinner<Double> spPeso;
 
     // ---------- TextField: Órdenes ----------
@@ -98,6 +98,7 @@ public class Controller {
 
     public ObservableList<Servicio> listaServicios;
     public ObservableList<Cliente> listaClientes;
+    public ObservableList<String> listaCategoria;
 
     DAO dao = new DAO();
 
@@ -117,7 +118,7 @@ public class Controller {
                cambiarVistaServicio(nuevo);
            }
         });
-
+        // Combobox Tipo de serivicio seteo
         cbTservicio.getSelectionModel().selectFirst();
 
         //Columnas tabla 1: Ordenes
@@ -138,36 +139,40 @@ public class Controller {
 
         // Spinner
         spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
+        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0,100,0,1));
 
+        //Listas
         listaServicios = FXCollections.observableArrayList();
         listaClientes = FXCollections.observableArrayList();
+        listaCategoria = FXCollections.observableArrayList();
+        listaCategoria.add("Camiseta - $2.500");
+        listaCategoria.add("Pantalon - $3.000");
+        listaCategoria.add("Chaqueta - $5.000");
+        listaCategoria.add("Abrigo - $7.000");
 
+
+
+        // TableView
         tvOrdn.setItems(listaServicios);
         tvClientes.setItems(listaClientes);
+
         obtenerDatos();
 
+        // Combobox cliente
         cbCliente.getItems().setAll(listaClientes);
+        cbCategoria.getItems().setAll(listaCategoria);
 
+        // Fijos en datos a ingresar:
         txtEstado.setText("PENDIENTE");
         txtEstado.setEditable(false);
 
         txtFecha.setText(toString());
         txtFecha.setEditable(false);
-        
+
     }
-
-    private void cambiarVistaServicio(ETipoServicio nuevo) {
-        boolean esSeco = (nuevo == ETipoServicio.SECO);
-
-        vbDatosSeco.setVisible(esSeco);
-        vbDatosSeco.setManaged(esSeco);
-        vbDatosSeco.setDisable(!esSeco);
-
-        vbDatosPeso.setVisible(!esSeco);
-        vbDatosPeso.setManaged(!esSeco);
-        vbDatosPeso.setDisable(esSeco);
-    }
-
+    /*
+        DATOS CARGAR EN TABLAS
+    */
     public void obtenerDatos(){
         List<Servicio> dataS = dao.obtenerTodosServicios();
         List<Cliente> dataC = dao.obtenerDataCliente();
@@ -175,6 +180,10 @@ public class Controller {
         listaClientes.setAll(dataC);
     }
 
+
+    /*
+        CLIENTES
+    */
     public void crearUsuario(){
         for (Cliente cl : listaClientes){
             if (cl.getRut().equals(txtRut.getText())){
@@ -183,7 +192,6 @@ public class Controller {
                 mostrarAlerta(Alert.AlertType.ERROR, "ERROR: Email ya existente", "El email ingresado ya existe en la base de datos.\nIntente con otro email.");
             }
         }
-
         try {
             cliente = new Cliente(txtRut.getText(),txtNombre.getText(),txtApellido.getText(), txtCorreo.getText(), txtTelefono.getText());
             dao.insertCliente(cliente);
@@ -198,7 +206,11 @@ public class Controller {
     }
 
 
+    /*
+        SERVICIOS
+    */
 
+    // Crear servicio por PESO
     public void crearSPeso() throws SQLException, IOException {
         String codigo = txtCodigo.getText();
         LocalDate date = LocalDate.now();
@@ -213,18 +225,89 @@ public class Controller {
         catch (IllegalArgumentException e){
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
-
     }
 
+    // Crear servicio Seco
+    public void crearSSeco(){
+        int valorCat;
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        String codigo = txtCodigo.getText();
+        LocalDate date = LocalDate.now();
+        EModalidad modalidad = cbModalidad.getValue();
+        int cantidad = spCantidad.getValue();
+
+        String categoria = cbCategoria.getValue();
+        Cliente cliente = cbCliente.getValue();
+
+        if(categoria.contains("$2.500")){
+            valorCat = 2500;
+        }
+        else if(categoria.contains("$3.000")){
+            valorCat = 3000;
+        } else if (categoria.contains("5000")) {
+            valorCat = 5000;
+        } else {
+            valorCat = 7000;
+        }
+        try {
+            sSeco = new SSeco(codigo, date, ETipoServicio.SECO, modalidad, EEstado.PENDIENTE, cliente, cantidad, valorCat);
+            dao.createSeco(sSeco);
+            listaServicios.add(sSeco);
+            obtenerDatos();
+        }catch (IllegalArgumentException | SQLException e){
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        }
+    }
+
+    /*
+        Metodos auxiliares
+    */
+
+
+    // Alertas
+    public void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo);
         alerta.setTitle(titulo);
         alerta.setContentText(mensaje);
         alerta.showAndWait();
     }
 
+    // Boton registrar Servicio seleccion del tipo
+    public void selectServicio() throws SQLException, IOException {
+        if(cbTservicio.getValue() == ETipoServicio.PESO){
+            crearSPeso();
+        }
+        else { crearSSeco(); }
+    }
+    // Cambio de vista dependiente del tipo de servicio
+    private void cambiarVistaServicio(ETipoServicio nuevo) {
+        boolean esSeco = (nuevo == ETipoServicio.SECO);
 
+        vbDatosSeco.setVisible(esSeco);
+        vbDatosSeco.setManaged(esSeco);
+        vbDatosSeco.setDisable(!esSeco);
+
+        vbDatosPeso.setVisible(!esSeco);
+        vbDatosPeso.setManaged(!esSeco);
+        vbDatosPeso.setDisable(esSeco);
+    }
+
+    // Limpiar datos
+    public void limpiarDatos(){
+        txtCodigo.setText("");
+        txtRut.setText("");
+        txtNombre.setText("");
+        txtApellido.setText("");
+        txtTelefono.setText("");
+        txtCorreo.setText("");
+        spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
+        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0,100,0,1));
+        cbCliente.getSelectionModel().clearSelection();
+        cbCategoria.getSelectionModel().clearSelection();
+        cbModalidad.getSelectionModel().clearSelection();
+    }
+
+    // ToString
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("");

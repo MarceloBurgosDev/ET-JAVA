@@ -170,10 +170,10 @@ public class DAO {
             """;
         final String sqlPeso = "INSERT INTO servicio_peso (id_servicio, peso_kg) VALUES (?, ?)";
 
-        try (Connection con = Conexion.conectar()) {
-            con.setAutoCommit(false);
-            try (PreparedStatement ps1 = con.prepareStatement(sqlServicio);
-                 PreparedStatement ps2 = con.prepareStatement(sqlPeso)) {
+        try (Connection conexion = Conexion.conectar()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement ps1 = conexion.prepareStatement(sqlServicio);
+                 PreparedStatement ps2 = conexion.prepareStatement(sqlPeso)) {
 
                 ps1.setString(1, peso.getCodigo());
                 ps1.setDate(2, Date.valueOf(peso.getFechaIngreso()));
@@ -189,9 +189,9 @@ public class DAO {
                 ps2.setDouble(2, peso.getPeso());
                 ps2.executeUpdate();
 
-                con.commit();
+                conexion.commit();
             } catch (SQLException e) {
-                con.rollback();
+                conexion.rollback();
                 throw e;
             }
         }
@@ -206,10 +206,10 @@ public class DAO {
             """;
         final String sqlSeco = "INSERT INTO servicio_seco (id_servicio, cantidad, valor_categoria) VALUES (?, ?, ?)";
 
-        try (Connection con = Conexion.conectar()) {
-            con.setAutoCommit(false);
-            try (PreparedStatement ps1 = con.prepareStatement(sqlServicio);
-                 PreparedStatement ps2 = con.prepareStatement(sqlSeco)) {
+        try (Connection conexion = Conexion.conectar()) {
+            conexion.setAutoCommit(false);
+            try (PreparedStatement ps1 = conexion.prepareStatement(sqlServicio);
+                 PreparedStatement ps2 = conexion.prepareStatement(sqlSeco)) {
 
                 ps1.setString(1, seco.getCodigo());
                 ps1.setDate(2, Date.valueOf(seco.getFechaIngreso()));
@@ -226,8 +226,9 @@ public class DAO {
                 ps2.setInt(3, seco.getValorCategoria());
                 ps2.executeUpdate();
 
-                con.commit();
+                conexion.commit();
             } catch (SQLException e) {
+                conexion.rollback();
                 throw e;
             }
         }
