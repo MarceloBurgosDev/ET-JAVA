@@ -133,8 +133,8 @@ public class DAO {
                         EModalidad.values()[rs.getInt("id_modalidad") - 1],
                         EEstado.values()[rs.getInt("id_estado") - 1],
                         crearCliente(rs),
-                        rs.getInt("valor_categoria"),
-                        rs.getInt("cantidad")));
+                        rs.getInt("cantidad"),
+                        rs.getInt("valor_categoria")));
             }
             return lista;
 
@@ -285,6 +285,127 @@ public class DAO {
             ps.setString(1, rut);
 
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    // MODIFICAR CLIENTE
+    public boolean modificarCliente(Cliente cliente) throws SQLException {
+
+        final String sql = """
+        UPDATE cliente
+        SET nombres_cliente = ?,
+            apellidos_cliente = ?,
+            correo_cliente = ?,
+            telefono_cliente = ?
+        WHERE run = ?
+        """;
+
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setString(1, cliente.getNombres());
+            ps.setString(2, cliente.getApellidos());
+            ps.setString(3, cliente.getEmail());
+            ps.setString(4, cliente.getTelefono());
+            ps.setString(5, cliente.getRut());
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // MODIFICAR SERVICIO PESO
+    public boolean modificarPeso(SPeso peso) throws SQLException {
+
+        final String sqlServicio = """
+        UPDATE servicio
+        SET id_modalidad = ?,
+            valor_base = ?,
+            valor_total = ?
+        WHERE id_servicio = ?
+        """;
+
+        final String sqlPeso = """
+        UPDATE servicio_peso
+        SET peso_kg = ?
+        WHERE id_servicio = ?
+        """;
+
+        try (Connection conexion = Conexion.conectar()) {
+
+            conexion.setAutoCommit(false);
+
+            try (PreparedStatement ps1 = conexion.prepareStatement(sqlServicio);
+                 PreparedStatement ps2 = conexion.prepareStatement(sqlPeso)) {
+
+                ps1.setInt(1, peso.getModalidad().getId_Modalidad());
+                ps1.setDouble(2, peso.getValorBase());
+                ps1.setDouble(3, peso.getTotal());
+                ps1.setString(4, peso.getCodigo());
+
+                ps1.executeUpdate();
+
+                ps2.setDouble(1, peso.getPeso());
+                ps2.setString(2, peso.getCodigo());
+
+                ps2.executeUpdate();
+
+                conexion.commit();
+
+                return true;
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
+    }
+
+    // MODIFICAR SERVICIO SECO
+    public boolean modificarSeco(SSeco seco) throws SQLException {
+
+        final String sqlServicio = """
+        UPDATE servicio
+        SET id_modalidad = ?,
+            valor_base = ?,
+            valor_total = ?
+        WHERE id_servicio = ?
+        """;
+
+        final String sqlSeco = """
+        UPDATE servicio_seco
+        SET cantidad = ?,
+            valor_categoria = ?
+        WHERE id_servicio = ?
+        """;
+
+        try (Connection conexion = Conexion.conectar()) {
+
+            conexion.setAutoCommit(false);
+
+            try (PreparedStatement ps1 = conexion.prepareStatement(sqlServicio);
+                 PreparedStatement ps2 = conexion.prepareStatement(sqlSeco)) {
+
+                ps1.setInt(1, seco.getModalidad().getId_Modalidad());
+                ps1.setDouble(2, seco.getValorBase());
+                ps1.setDouble(3, seco.getTotal());
+                ps1.setString(4, seco.getCodigo());
+
+                ps1.executeUpdate();
+
+                ps2.setInt(1, seco.getCantidad());
+                ps2.setInt(2, seco.getValorCategoria());
+                ps2.setString(3, seco.getCodigo());
+
+                ps2.executeUpdate();
+
+                conexion.commit();
+
+                return true;
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
         }
     }
 }

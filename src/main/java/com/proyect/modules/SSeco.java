@@ -17,10 +17,13 @@ public class SSeco extends Servicio implements ICalculos {
 
     // Constructor
     public SSeco() {}
-    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int valorCategoria, int cantidad) {
+    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int cantidad, int valorCategoria) {
         super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
         this.valorCategoria = valorCategoria;
         this.cantidad = cantidad;
+
+        setValorBase();
+        calculoValorFinal();
     }
 
     // Getters y Setters
@@ -31,7 +34,9 @@ public class SSeco extends Servicio implements ICalculos {
     public void setCantidad(int cantidad) { this.cantidad = cantidad; }
 
     public double getValorBase() { return valorBase; }
-    public void setValorBase(double valorBase) { this.valorBase = getValorCategoria() * getCantidad(); }
+    public void setValorBase() {
+        this.valorBase = getValorCategoria() * getCantidad();
+    }
 
     public double getTotal() { return total; }
     public void setTotal(double total) { this.total = total; }

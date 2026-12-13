@@ -279,7 +279,7 @@
                                           <Insets />
                                        </HBox.margin>
                                     </Label>
-                                    <Button fx:id="btnModificar" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="78.0" text="Modificar">
+                                    <Button fx:id="btnModificar" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#guardarModificacionServicio" prefHeight="26.0" prefWidth="78.0" text="Modificar">
                                        <HBox.margin>
                                           <Insets right="10.0" />
                                        </HBox.margin>
@@ -440,7 +440,7 @@
                         <HBox layoutX="330.0" layoutY="549.0" prefHeight="26.0" prefWidth="660.0">
                            <children>
                               <Label prefHeight="18.0" prefWidth="472.0" text="4 clientes visualizados" />
-                              <Button fx:id="btnModificarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="150.0" text="Modificar" />
+                              <Button fx:id="btnModificarCliente" mnemonicParsing="false" onAction="#guardarModificacionCliente" prefHeight="26.0" prefWidth="150.0" text="Modificar" />
                               <Button fx:id="btnEliminarCliente" mnemonicParsing="false" onAction="#eliminarCliente" prefHeight="26.0" prefWidth="80.0" text="Eliminar">
                                  <HBox.margin>
                                     <Insets left="10.0" />

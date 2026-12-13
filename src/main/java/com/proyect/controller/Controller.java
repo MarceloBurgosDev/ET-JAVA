@@ -2,6 +2,7 @@ package com.proyect.controller;
 
 import com.proyect.dao.DAO;
 import com.proyect.modules.*;
+import com.sun.source.doctree.SerialTree;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -81,13 +82,13 @@ public class Controller {
 
     // ---------- Tabla 1: Órdenes ----------
     @FXML private TableView<Servicio> tvOrdn;
-    @FXML private TableColumn<?, ?> columCodigo;
-    @FXML private TableColumn<?, ?> columCliente;
-    @FXML private TableColumn<?, ?> columServicio;
-    @FXML private TableColumn<?, ?> columModalidad;
-    @FXML private TableColumn<?, ?> columFecha;
-    @FXML private TableColumn<?, ?> columEstado;
-    @FXML private TableColumn<?, ?> columValor;
+    @FXML private TableColumn<Servicio, String> columCodigo;
+    @FXML private TableColumn<Servicio, String> columCliente;
+    @FXML private TableColumn<Servicio, ETipoServicio> columServicio;
+    @FXML private TableColumn<Servicio, EModalidad> columModalidad;
+    @FXML private TableColumn<Servicio, LocalDate> columFecha;
+    @FXML private TableColumn<Servicio, EEstado> columEstado;
+    @FXML private TableColumn<Servicio, Double> columValor;
 
     // ---------- Tabla 2: Clientes ----------
     @FXML private TableView<Cliente> tvClientes;
@@ -170,6 +171,29 @@ public class Controller {
 
         txtFecha.setText(toString());
         txtFecha.setEditable(false);
+
+        // Modificar Cliente
+        tvClientes.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((obs, anterior, seleccionado) -> {
+
+                    if (seleccionado != null) {
+                        seleccionarCliente();
+                    }
+
+                });
+        // Rut no editable
+        txtRut.setEditable(false);
+
+        tvOrdn.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((obs, anterior, seleccionado) -> {
+
+                    if (seleccionado != null) {
+                        seleccionarServicio();
+                    }
+
+                });
 
     }
     /*
@@ -409,6 +433,217 @@ public class Controller {
                         "No se pudo eliminar el cliente. Puede tener servicios asociados."
                 );
             }
+        }
+    }
+
+    public void seleccionarCliente() {
+
+        Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado != null) {
+
+            txtRut.setText(seleccionado.getRut());
+            txtNombre.setText(seleccionado.getNombres());
+            txtApellido.setText(seleccionado.getApellidos());
+            txtCorreo.setText(seleccionado.getEmail());
+            txtTelefono.setText(seleccionado.getTelefono());
+
+        }
+    }
+
+    public void guardarModificacionCliente() {
+
+        Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un cliente."
+            );
+            return;
+        }
+
+        try {
+
+            Cliente clienteModificado = new Cliente(
+                    txtRut.getText(),
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    txtTelefono.getText()
+            );
+
+            boolean modificado = dao.modificarCliente(clienteModificado);
+
+            if (modificado) {
+
+                mostrarAlerta(
+                        Alert.AlertType.INFORMATION,
+                        "ÉXITO",
+                        "Cliente modificado correctamente."
+                );
+
+                obtenerDatos();
+                cbCliente.getItems().setAll(listaClientes);
+                limpiarDatos();
+
+            } else {
+
+                mostrarAlerta(
+                        Alert.AlertType.WARNING,
+                        "ATENCIÓN",
+                        "No se pudo encontrar el cliente."
+                );
+            }
+
+        } catch (IllegalArgumentException e) {
+
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+
+        } catch (SQLException e) {
+
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        }
+    }
+
+    public void seleccionarServicio() {
+
+        Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            return;
+        }
+
+        // Datos generales
+        txtCodigo.setText(seleccionado.getCodigo());
+        txtFecha.setText(seleccionado.getFechaIngreso().toString());
+        txtEstado.setText(seleccionado.getEstado().toString());
+
+        // Cliente
+        for (Cliente c : listaClientes) {
+            if (c.getRut().equals(seleccionado.getCliente().getRut())) {
+                cbCliente.getSelectionModel().select(c);
+                break;
+            }
+        }
+
+        // Modalidad
+        cbModalidad.setValue(seleccionado.getModalidad());
+
+        // Tipo de servicio
+        cbTservicio.setValue(seleccionado.getServicio());
+
+        // Datos específicos según el tipo
+        if (seleccionado instanceof SPeso) {
+
+            SPeso peso = (SPeso) seleccionado;
+
+            spPeso.getValueFactory().setValue(peso.getPeso());
+
+        } else if (seleccionado instanceof SSeco) {
+
+            SSeco seco = (SSeco) seleccionado;
+
+            spCantidad.getValueFactory().setValue(seco.getCantidad());
+
+            for (String categoria : listaCategoria) {
+                if (categoria.contains("$" + String.format("%,d", seco.getValorCategoria()).replace(",", "."))) {
+                    cbCategoria.setValue(categoria);
+                    break;
+                }
+            }
+        }
+    }
+
+    public void guardarModificacionServicio() {
+
+        Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un servicio para modificar."
+            );
+            return;
+        }
+
+        try {
+
+            if (seleccionado instanceof SPeso) {
+
+                SPeso peso = new SPeso(
+                        seleccionado.getCodigo(),
+                        seleccionado.getFechaIngreso(),
+                        seleccionado.getServicio(),
+                        cbModalidad.getValue(),
+                        seleccionado.getEstado(),
+                        seleccionado.getCliente(),
+                        spPeso.getValue()
+                );
+
+                dao.modificarPeso(peso);
+
+            } else if (seleccionado instanceof SSeco) {
+
+                String categoria = cbCategoria.getValue();
+
+                if (categoria == null) {
+                    mostrarAlerta(
+                            Alert.AlertType.WARNING,
+                            "ATENCIÓN",
+                            "Debe seleccionar una categoría."
+                    );
+                    return;
+                }
+
+                int valorCat;
+
+                if (categoria.contains("$2.500")) {
+                    valorCat = 2500;
+                } else if (categoria.contains("$3.000")) {
+                    valorCat = 3000;
+                } else if (categoria.contains("$5.000")) {
+                    valorCat = 5000;
+                } else {
+                    valorCat = 7000;
+                }
+
+                SSeco seco = new SSeco(
+                        seleccionado.getCodigo(),
+                        seleccionado.getFechaIngreso(),
+                        seleccionado.getServicio(),
+                        cbModalidad.getValue(),
+                        seleccionado.getEstado(),
+                        seleccionado.getCliente(),
+                        spCantidad.getValue(),
+                        valorCat
+                );
+
+                dao.modificarSeco(seco);
+            }
+
+            mostrarAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "ÉXITO",
+                    "Servicio modificado correctamente."
+            );
+
+            obtenerDatos();
+            limpiarDatos();
+
+        } catch (IllegalArgumentException e) {
+
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+
+        } catch (SQLException e) {
+
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "ERROR",
+                    "No se pudo modificar el servicio: " + e.getMessage()
+            );
         }
     }
 }
