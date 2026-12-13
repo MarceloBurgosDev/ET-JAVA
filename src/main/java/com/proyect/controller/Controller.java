@@ -182,8 +182,6 @@ public class Controller {
                     }
 
                 });
-        // Rut no editable
-        txtRut.setEditable(false);
 
         tvOrdn.getSelectionModel()
                 .selectedItemProperty()
@@ -448,6 +446,8 @@ public class Controller {
             txtCorreo.setText(seleccionado.getEmail());
             txtTelefono.setText(seleccionado.getTelefono());
 
+            // Bloquear RUT al modificar
+            txtRut.setEditable(false);
         }
     }
 
@@ -643,6 +643,91 @@ public class Controller {
                     Alert.AlertType.ERROR,
                     "ERROR",
                     "No se pudo modificar el servicio: " + e.getMessage()
+            );
+        }
+    }
+
+    public void restablecerTodo() {
+
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("RESTABLECER TODO");
+        alerta.setHeaderText("¿Está seguro de eliminar todos los datos?");
+        alerta.setContentText(
+                "Se eliminarán TODOS los clientes y servicios de la base de datos.\n" +
+                        "Esta acción no se puede deshacer."
+        );
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try {
+
+            // ELIMINAR DATOS DE MYSQL
+            dao.eliminarTodosLosDatos();
+
+            // LIMPIAR TEXTFIELD
+            txtCodigo.clear();
+            txtRut.clear();
+            txtNombre.clear();
+            txtApellido.clear();
+            txtTelefono.clear();
+            txtCorreo.clear();
+            txtBusqueda.clear();
+            txtBusquedaCliente.clear();
+
+            // RESTABLECER FECHA Y ESTADO
+            txtFecha.setText(LocalDate.now().toString());
+            txtEstado.setText("PENDIENTE");
+
+            // RESTABLECER SPINNER
+            spPeso.getValueFactory().setValue(0.0);
+            spCantidad.getValueFactory().setValue(0);
+
+            // LIMPIAR COMBOBOX
+            cbCliente.getItems().clear();
+            cbCategoria.getSelectionModel().clearSelection();
+            cbModalidad.getSelectionModel().clearSelection();
+            cbFiltro.getSelectionModel().clearSelection();
+
+            // RESTABLECER TIPO DE SERVICIO
+            cbTservicio.getSelectionModel().selectFirst();
+
+            // LIMPIAR TABLAS
+            listaServicios.clear();
+            listaClientes.clear();
+
+            tvOrdn.getSelectionModel().clearSelection();
+            tvClientes.getSelectionModel().clearSelection();
+
+            // RESTABLECER LABELS
+            lblValoBase.setText("0");
+            lblExpress.setText("0");
+            lblDescuento.setText("0");
+            lblTotal.setText("0");
+            lblFinal.setText("0");
+            lblOrdenesVisibles.setText("Órdenes visibles: 0");
+
+            // RESTABLECER CAMPOS BLOQUEADOS
+            txtFecha.setEditable(false);
+            txtEstado.setEditable(false);
+            txtRut.setEditable(false);
+
+            // RESTABLECER VISTA
+            cambiarVistaServicio(cbTservicio.getValue());
+
+            mostrarAlerta(
+                    Alert.AlertType.INFORMATION,
+                    "ÉXITO",
+                    "Todos los datos fueron eliminados correctamente."
+            );
+
+        } catch (SQLException e) {
+
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "ERROR",
+                    "No se pudieron eliminar los datos: " + e.getMessage()
             );
         }
     }

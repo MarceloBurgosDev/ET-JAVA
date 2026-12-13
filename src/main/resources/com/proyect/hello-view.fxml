@@ -45,7 +45,7 @@
                   <Insets left="10.0" />
                </HBox.margin>
             </Label>
-            <Button fx:id="btnRestablecer" mnemonicParsing="false" prefHeight="26.0" prefWidth="134.0" text="Restablecer datos">
+            <Button fx:id="btnRestablecer" mnemonicParsing="false" onAction="#restablecerTodo" prefHeight="26.0" prefWidth="134.0" text="Restablecer datos">
                <HBox.margin>
                   <Insets left="10.0" />
                </HBox.margin>

@@ -408,4 +408,32 @@ public class DAO {
             }
         }
     }
+
+    // ELIMINAR TODOS LOS REGISTROS
+    public void eliminarTodosLosDatos() throws SQLException {
+
+        String sqlPeso = "DELETE FROM servicio_peso";
+        String sqlSeco = "DELETE FROM servicio_seco";
+        String sqlServicio = "DELETE FROM servicio";
+        String sqlCliente = "DELETE FROM cliente";
+
+        try (Connection conexion = Conexion.conectar()) {
+
+            conexion.setAutoCommit(false);
+
+            try (Statement st = conexion.createStatement()) {
+
+                st.executeUpdate(sqlPeso);
+                st.executeUpdate(sqlSeco);
+                st.executeUpdate(sqlServicio);
+                st.executeUpdate(sqlCliente);
+
+                conexion.commit();
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
+    }
 }
