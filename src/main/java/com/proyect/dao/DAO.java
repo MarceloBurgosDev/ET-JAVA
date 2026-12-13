@@ -233,4 +233,58 @@ public class DAO {
             }
         }
     }
+
+    // ELIMINAR SERVICIO (PESO O SECO)
+    public boolean eliminarServicio(String codigo) throws SQLException {
+
+        final String sqlPeso = "DELETE FROM servicio_peso WHERE id_servicio = ?";
+        final String sqlSeco = "DELETE FROM servicio_seco WHERE id_servicio = ?";
+        final String sqlServicio = "DELETE FROM servicio WHERE id_servicio = ?";
+
+        try (Connection conexion = Conexion.conectar()) {
+
+            conexion.setAutoCommit(false);
+
+            try {
+                // Eliminar de las tablas secundarias
+                try (PreparedStatement ps1 = conexion.prepareStatement(sqlPeso);
+                     PreparedStatement ps2 = conexion.prepareStatement(sqlSeco);
+                     PreparedStatement ps3 = conexion.prepareStatement(sqlServicio)) {
+
+                    ps1.setString(1, codigo);
+                    ps1.executeUpdate();
+
+                    ps2.setString(1, codigo);
+                    ps2.executeUpdate();
+
+                    // Eliminar de la tabla principal
+                    ps3.setString(1, codigo);
+                    int filas = ps3.executeUpdate();
+
+                    conexion.commit();
+
+                    return filas > 0;
+                }
+
+            } catch (SQLException e) {
+                conexion.rollback();
+                throw e;
+            }
+        }
+    }
+
+
+    // ELIMINAR CLIENTE
+    public boolean eliminarCliente(String rut) throws SQLException {
+
+        final String sql = "DELETE FROM cliente WHERE run = ?";
+
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setString(1, rut);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

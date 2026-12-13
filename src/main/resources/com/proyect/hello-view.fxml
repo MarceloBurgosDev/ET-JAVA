@@ -17,7 +17,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:controller="com.proyect.controller.Controller" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="843.0" prefWidth="1044.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="843.0" prefWidth="1044.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.proyect.controller.Controller">
    <children>
       <Label prefHeight="28.0" prefWidth="916.0" text="Registro y administración de servicios">
          <font>
@@ -194,7 +194,7 @@
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="44.0" prefWidth="284.0">
                                  <children>
                                     <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#selectServicio" prefHeight="34.0" prefWidth="199.0" text="Registrar orden" />
-                                    <Button fx:id="btnLimpiar" onAction="#limpiarDatos" mnemonicParsing="false" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
+                                    <Button fx:id="btnLimpiar" mnemonicParsing="false" onAction="#limpiarDatos" prefHeight="34.0" prefWidth="67.0" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="7.0" />
                                        </HBox.margin>
@@ -237,7 +237,7 @@
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarfiltro" mnemonicParsing="false" prefHeight="26.0" prefWidth="120.0" text="Limpiar filtro">
+                                    <Button fx:id="btnLimpiarfiltro" mnemonicParsing="false" onAction="#limpiarDatos" prefHeight="26.0" prefWidth="120.0" text="Limpiar filtro">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
@@ -284,7 +284,7 @@
                                           <Insets right="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnEliminar" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="78.0" text="Eliminar">
+                                    <Button fx:id="btnEliminar" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#eliminarServicio" prefHeight="26.0" prefWidth="78.0" text="Eliminar">
                                        <HBox.margin>
                                           <Insets right="10.0" />
                                        </HBox.margin>
@@ -389,7 +389,7 @@
                                           <Insets />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarCliente" onAction="#limpiarDatos" mnemonicParsing="false" text="Limpiar">
+                                    <Button fx:id="btnLimpiarCliente" mnemonicParsing="false" onAction="#limpiarDatos" text="Limpiar">
                                        <HBox.margin>
                                           <Insets left="5.0" />
                                        </HBox.margin>
@@ -416,7 +416,7 @@
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarFiltroCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="90.0" text="Limpiar filtro">
+                                    <Button fx:id="btnLimpiarFiltroCliente" mnemonicParsing="false" onAction="#limpiarDatos" prefHeight="26.0" prefWidth="90.0" text="Limpiar filtro">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
@@ -441,7 +441,7 @@
                            <children>
                               <Label prefHeight="18.0" prefWidth="472.0" text="4 clientes visualizados" />
                               <Button fx:id="btnModificarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="150.0" text="Modificar" />
-                              <Button fx:id="btnEliminarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="80.0" text="Eliminar">
+                              <Button fx:id="btnEliminarCliente" mnemonicParsing="false" onAction="#eliminarCliente" prefHeight="26.0" prefWidth="80.0" text="Eliminar">
                                  <HBox.margin>
                                     <Insets left="10.0" />
                                  </HBox.margin>

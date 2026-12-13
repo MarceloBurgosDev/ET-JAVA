@@ -22,6 +22,9 @@ public class Controller {
     @FXML private Tab tab2;
     @FXML private StackPane stackDatoVariable;
 
+    // ---------- Boton: Restablecer; ----------
+    @FXML private Button btnRestablecer;
+
     // ---------- Botones: Órdenes ----------
     @FXML private Button btnRegistrar;
     @FXML private Button btnModificar;
@@ -29,7 +32,6 @@ public class Controller {
     @FXML private Button btnLimpiar;
     @FXML private Button btnBuscar;
     @FXML private Button btnLimpiarfiltro;
-    @FXML private Button btnRestablecer;
     @FXML private Button btnMarcarEntrega;
 
     // ---------- Botones: Clientes ----------
@@ -313,5 +315,100 @@ public class Controller {
         final StringBuilder sb = new StringBuilder("");
         sb.append(date);
         return sb.toString();
+    }
+    public void eliminarServicio() {
+
+        // Obtener la fila seleccionada
+        Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
+
+        // Verificar que exista una selección
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un servicio para eliminar."
+            );
+            return;
+        }
+
+        // Confirmación
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Eliminar servicio");
+        alerta.setHeaderText("¿Está seguro de eliminar esta orden?");
+        alerta.setContentText("Código: " + seleccionado.getCodigo());
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+
+            try {
+                boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
+
+                if (eliminado) {
+                    listaServicios.remove(seleccionado);
+
+                    mostrarAlerta(
+                            Alert.AlertType.INFORMATION,
+                            "ÉXITO",
+                            "Servicio eliminado correctamente."
+                    );
+                } else {
+                    mostrarAlerta(
+                            Alert.AlertType.WARNING,
+                            "ATENCIÓN",
+                            "No se encontró el servicio en la base de datos."
+                    );
+                }
+
+            } catch (SQLException e) {
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "ERROR",
+                        "No se pudo eliminar el servicio: " + e.getMessage()
+                );
+            }
+        }
+    }
+    public void eliminarCliente() {
+
+        Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un cliente para eliminar."
+            );
+            return;
+        }
+
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Eliminar cliente");
+        alerta.setHeaderText("¿Está seguro de eliminar este cliente?");
+        alerta.setContentText("RUT: " + seleccionado.getRut());
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+
+            try {
+                boolean eliminado = dao.eliminarCliente(seleccionado.getRut());
+
+                if (eliminado) {
+                    listaClientes.remove(seleccionado);
+
+                    cbCliente.getItems().setAll(listaClientes);
+
+                    mostrarAlerta(
+                            Alert.AlertType.INFORMATION,
+                            "ÉXITO",
+                            "Cliente eliminado correctamente."
+                    );
+                }
+
+            } catch (SQLException e) {
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "ERROR",
+                        "No se pudo eliminar el cliente. Puede tener servicios asociados."
+                );
+            }
+        }
     }
 }
