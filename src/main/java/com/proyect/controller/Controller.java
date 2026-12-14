@@ -2,7 +2,6 @@ package com.proyect.controller;
 
 import com.proyect.dao.DAO;
 import com.proyect.modules.*;
-import com.sun.source.doctree.SerialTree;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -14,17 +13,49 @@ import javafx.scene.layout.VBox;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Controller {
+    //  COMPONENTES FXML - GENERALES
+
     // ---------- Tabs ----------
     @FXML private TabPane tabPane;
     @FXML private Tab tab1;
     @FXML private Tab tab2;
     @FXML private StackPane stackDatoVariable;
 
-    // ---------- Boton: Restablecer; ----------
+    // ---------- Boton: Restablecer ----------
     @FXML private Button btnRestablecer;
+
+
+    //  COMPONENTES FXML - CLIENTES
+
+    // ---------- Botones: Clientes ----------
+    @FXML private Button btnRegistrarCliente;
+    @FXML private Button btnModificarCliente;
+    @FXML private Button btnEliminarCliente;
+    @FXML private Button btnLimpiarCliente;
+    @FXML private Button btnBuscarCliente;
+    @FXML private Button btnLimpiarFiltroCliente;
+
+    // ---------- TextField: Clientes ----------
+    @FXML private TextField txtRut;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtApellido;
+    @FXML private TextField txtTelefono;
+    @FXML private TextField txtCorreo;
+    @FXML private TextField txtBusquedaCliente;
+
+    // ---------- Tabla: Clientes ----------
+    @FXML private TableView<Cliente> tvClientes;
+    @FXML private TableColumn<?, ?> columRut;
+    @FXML private TableColumn<?, ?> columNombre;
+    @FXML private TableColumn<?, ?> columApellido;
+    @FXML private TableColumn<?, ?> columTelefono;
+    @FXML private TableColumn<?, ?> columCorreo;
+
+    //  COMPONENTES FXML - SERVICIOS (ÓRDENES)
 
     // ---------- Botones: Órdenes ----------
     @FXML private Button btnRegistrar;
@@ -35,20 +66,12 @@ public class Controller {
     @FXML private Button btnLimpiarfiltro;
     @FXML private Button btnMarcarEntrega;
 
-    // ---------- Botones: Clientes ----------
-    @FXML private Button btnRegistrarCliente;
-    @FXML private Button btnModificarCliente;
-    @FXML private Button btnEliminarCliente;
-    @FXML private Button btnLimpiarCliente;
-    @FXML private Button btnBuscarCliente;
-    @FXML private Button btnLimpiarFiltroCliente;
-
     // ---------- ComboBox ----------
     @FXML private ComboBox<Cliente> cbCliente;
     @FXML private ComboBox<String> cbCategoria;
     @FXML private ComboBox<ETipoServicio> cbTservicio;
     @FXML private ComboBox<EModalidad> cbModalidad;
-    @FXML private ComboBox<?> cbFiltro;
+    @FXML private ComboBox<String> cbFiltro;
 
     // ---------- Spinner ----------
     @FXML private Spinner<Integer> spCantidad;
@@ -59,14 +82,6 @@ public class Controller {
     @FXML private TextField txtFecha;
     @FXML private TextField txtEstado;
     @FXML private TextField txtBusqueda;
-
-    // ---------- TextField: Clientes ----------
-    @FXML private TextField txtRut;
-    @FXML private TextField txtNombre;
-    @FXML private TextField txtApellido;
-    @FXML private TextField txtTelefono;
-    @FXML private TextField txtCorreo;
-    @FXML private TextField txtBusquedaCliente;
 
     // ---------- Labels ----------
     @FXML private Label lblValoBase;
@@ -80,7 +95,7 @@ public class Controller {
     @FXML private VBox vbDatosPeso;
     @FXML private VBox vbDatosSeco;
 
-    // ---------- Tabla 1: Órdenes ----------
+    // ---------- Tabla: Órdenes ----------
     @FXML private TableView<Servicio> tvOrdn;
     @FXML private TableColumn<Servicio, String> columCodigo;
     @FXML private TableColumn<Servicio, String> columCliente;
@@ -90,18 +105,12 @@ public class Controller {
     @FXML private TableColumn<Servicio, EEstado> columEstado;
     @FXML private TableColumn<Servicio, Double> columValor;
 
-    // ---------- Tabla 2: Clientes ----------
-    @FXML private TableView<Cliente> tvClientes;
-    @FXML private TableColumn<?, ?> columRut;
-    @FXML private TableColumn<?, ?> columNombre;
-    @FXML private TableColumn<?, ?> columApellido;
-    @FXML private TableColumn<?, ?> columTelefono;
-    @FXML private TableColumn<?, ?> columCorreo;
-
+    //  ATRIBUTOS
 
     public ObservableList<Servicio> listaServicios;
     public ObservableList<Cliente> listaClientes;
     public ObservableList<String> listaCategoria;
+    public ObservableList<String> listaFiltro;
 
     DAO dao = new DAO();
 
@@ -111,20 +120,23 @@ public class Controller {
 
     LocalDate date = LocalDate.now();
 
+
+    //  INICIALIZACIÓN
+
     @FXML public void initialize() throws SQLException, IOException {
         cbModalidad.getItems().setAll(EModalidad.values());
         cbTservicio.getItems().setAll(ETipoServicio.values());
 
         // Evento para cambio de VBOX
-        cbTservicio.valueProperty().addListener((obs, anterior, nuevo) ->{
-           if (nuevo != null){
-               cambiarVistaServicio(nuevo);
-           }
+        cbTservicio.valueProperty().addListener((obs, anterior, nuevo) -> {
+            if (nuevo != null) {
+                cambiarVistaServicio(nuevo);
+            }
         });
-        // Combobox Tipo de serivicio seteo
+        // Combobox Tipo de servicio seteo
         cbTservicio.getSelectionModel().selectFirst();
 
-        //Columnas tabla 1: Ordenes
+        // Columnas tabla 1: Órdenes
         columCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
         columCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
         columFecha.setCellValueFactory(new PropertyValueFactory<>("fechaIngreso"));
@@ -142,9 +154,9 @@ public class Controller {
 
         // Spinner
         spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
-        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0,100,0,1));
+        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 0, 1));
 
-        //Listas
+        // Listas
         listaServicios = FXCollections.observableArrayList();
         listaClientes = FXCollections.observableArrayList();
         listaCategoria = FXCollections.observableArrayList();
@@ -153,7 +165,10 @@ public class Controller {
         listaCategoria.add("Chaqueta - $5.000");
         listaCategoria.add("Abrigo - $7.000");
 
-
+        listaFiltro = FXCollections.observableArrayList();
+        listaFiltro.add("Codigo");
+        listaFiltro.add("Nombre");
+        listaFiltro.add("Apellido");
 
         // TableView
         tvOrdn.setItems(listaServicios);
@@ -161,43 +176,36 @@ public class Controller {
 
         obtenerDatos();
 
-        // Combobox cliente
+        // Combobox
         cbCliente.getItems().setAll(listaClientes);
         cbCategoria.getItems().setAll(listaCategoria);
+        cbFiltro.getItems().setAll(listaFiltro);
 
-        // Fijos en datos a ingresar:
+        // Fijos en datos a ingresar
         txtEstado.setText("PENDIENTE");
         txtEstado.setEditable(false);
 
         txtFecha.setText(toString());
         txtFecha.setEditable(false);
 
-        // Modificar Cliente
-        tvClientes.getSelectionModel()
-                .selectedItemProperty()
-                .addListener((obs, anterior, seleccionado) -> {
-
+        // Seleccionar cliente en tabla
+        tvClientes.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
                     if (seleccionado != null) {
                         seleccionarCliente();
                     }
+        });
 
-                });
-
-        tvOrdn.getSelectionModel()
-                .selectedItemProperty()
-                .addListener((obs, anterior, seleccionado) -> {
-
+        // Seleccionar servicio en tabla
+        tvOrdn.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionado) -> {
                     if (seleccionado != null) {
                         seleccionarServicio();
                     }
-
-                });
-
+        });
     }
-    /*
-        DATOS CARGAR EN TABLAS
-    */
-    public void obtenerDatos(){
+
+    //  DATOS (CARGA EN TABLAS)
+
+    public void obtenerDatos() {
         List<Servicio> dataS = dao.obtenerTodosServicios();
         List<Cliente> dataC = dao.obtenerDataCliente();
         listaServicios.setAll(dataS);
@@ -205,235 +213,30 @@ public class Controller {
     }
 
 
-    /*
-        CLIENTES
-    */
-    public void crearUsuario(){
-        for (Cliente cl : listaClientes){
-            if (cl.getRut().equals(txtRut.getText())){
+    //  CLIENTES
+
+    // Crear cliente
+    public void crearUsuario() {
+        for (Cliente cl : listaClientes) {
+            if (cl.getRut().equals(txtRut.getText())) {
                 mostrarAlerta(Alert.AlertType.ERROR, "ERROR: El run ya existe", "Run ingresado ya existe en la base de datos.\nIntente con otro run.");
             } else if (cl.getEmail().equals(txtCorreo.getText())) {
                 mostrarAlerta(Alert.AlertType.ERROR, "ERROR: Email ya existente", "El email ingresado ya existe en la base de datos.\nIntente con otro email.");
             }
         }
         try {
-            cliente = new Cliente(txtRut.getText(),txtNombre.getText(),txtApellido.getText(), txtCorreo.getText(), txtTelefono.getText());
+            cliente = new Cliente(txtRut.getText(), txtNombre.getText(), txtApellido.getText(), txtCorreo.getText(), txtTelefono.getText());
             dao.insertCliente(cliente);
             mostrarAlerta(Alert.AlertType.CONFIRMATION, "EXITO", "Se ha creado corerctamente el cliente");
             listaClientes.add(cliente);
             obtenerDatos();
             cbCliente.getItems().setAll(listaClientes);
-        }
-        catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR AL CREAR CLIENTE", e.getMessage());
         }
     }
 
-
-    /*
-        SERVICIOS
-    */
-
-    // Crear servicio por PESO
-    public void crearSPeso() throws SQLException, IOException {
-        String codigo = txtCodigo.getText();
-        LocalDate date = LocalDate.now();
-        double peso = (double) spPeso.getValue();
-        EModalidad modalidad = cbModalidad.getValue();
-        Cliente cliente = cbCliente.getValue();
-        try{
-            sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
-            dao.createPeso(sPeso);
-            obtenerDatos();
-        }
-        catch (IllegalArgumentException e){
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
-        }
-    }
-
-    // Crear servicio Seco
-    public void crearSSeco(){
-        int valorCat;
-
-        String codigo = txtCodigo.getText();
-        LocalDate date = LocalDate.now();
-        EModalidad modalidad = cbModalidad.getValue();
-        int cantidad = spCantidad.getValue();
-
-        String categoria = cbCategoria.getValue();
-        Cliente cliente = cbCliente.getValue();
-
-        if(categoria.contains("$2.500")){
-            valorCat = 2500;
-        }
-        else if(categoria.contains("$3.000")){
-            valorCat = 3000;
-        } else if (categoria.contains("5000")) {
-            valorCat = 5000;
-        } else {
-            valorCat = 7000;
-        }
-        try {
-            sSeco = new SSeco(codigo, date, ETipoServicio.SECO, modalidad, EEstado.PENDIENTE, cliente, cantidad, valorCat);
-            dao.createSeco(sSeco);
-            listaServicios.add(sSeco);
-            obtenerDatos();
-        }catch (IllegalArgumentException | SQLException e){
-                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
-        }
-    }
-
-    /*
-        Metodos auxiliares
-    */
-
-
-    // Alertas
-    public void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
-        Alert alerta = new Alert(tipo);
-        alerta.setTitle(titulo);
-        alerta.setContentText(mensaje);
-        alerta.showAndWait();
-    }
-
-    // Boton registrar Servicio seleccion del tipo
-    public void selectServicio() throws SQLException, IOException {
-        if(cbTservicio.getValue() == ETipoServicio.PESO){
-            crearSPeso();
-        }
-        else { crearSSeco(); }
-    }
-    // Cambio de vista dependiente del tipo de servicio
-    private void cambiarVistaServicio(ETipoServicio nuevo) {
-        boolean esSeco = (nuevo == ETipoServicio.SECO);
-
-        vbDatosSeco.setVisible(esSeco);
-        vbDatosSeco.setManaged(esSeco);
-        vbDatosSeco.setDisable(!esSeco);
-
-        vbDatosPeso.setVisible(!esSeco);
-        vbDatosPeso.setManaged(!esSeco);
-        vbDatosPeso.setDisable(esSeco);
-    }
-
-    // Limpiar datos
-    public void limpiarDatos(){
-        txtCodigo.setText("");
-        txtRut.setText("");
-        txtNombre.setText("");
-        txtApellido.setText("");
-        txtTelefono.setText("");
-        txtCorreo.setText("");
-        spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
-        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0,100,0,1));
-        cbCliente.getSelectionModel().clearSelection();
-        cbCategoria.getSelectionModel().clearSelection();
-        cbModalidad.getSelectionModel().clearSelection();
-    }
-
-    // ToString
-    @Override
-    public String toString() {
-        final StringBuilder sb = new StringBuilder("");
-        sb.append(date);
-        return sb.toString();
-    }
-    public void eliminarServicio() {
-
-        // Obtener la fila seleccionada
-        Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
-
-        // Verificar que exista una selección
-        if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un servicio para eliminar."
-            );
-            return;
-        }
-
-        // Confirmación
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-        alerta.setTitle("Eliminar servicio");
-        alerta.setHeaderText("¿Está seguro de eliminar esta orden?");
-        alerta.setContentText("Código: " + seleccionado.getCodigo());
-
-        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-
-            try {
-                boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
-
-                if (eliminado) {
-                    listaServicios.remove(seleccionado);
-
-                    mostrarAlerta(
-                            Alert.AlertType.INFORMATION,
-                            "ÉXITO",
-                            "Servicio eliminado correctamente."
-                    );
-                } else {
-                    mostrarAlerta(
-                            Alert.AlertType.WARNING,
-                            "ATENCIÓN",
-                            "No se encontró el servicio en la base de datos."
-                    );
-                }
-
-            } catch (SQLException e) {
-                mostrarAlerta(
-                        Alert.AlertType.ERROR,
-                        "ERROR",
-                        "No se pudo eliminar el servicio: " + e.getMessage()
-                );
-            }
-        }
-    }
-    public void eliminarCliente() {
-
-        Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
-
-        if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un cliente para eliminar."
-            );
-            return;
-        }
-
-        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-        alerta.setTitle("Eliminar cliente");
-        alerta.setHeaderText("¿Está seguro de eliminar este cliente?");
-        alerta.setContentText("RUT: " + seleccionado.getRut());
-
-        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-
-            try {
-                boolean eliminado = dao.eliminarCliente(seleccionado.getRut());
-
-                if (eliminado) {
-                    listaClientes.remove(seleccionado);
-
-                    cbCliente.getItems().setAll(listaClientes);
-
-                    mostrarAlerta(
-                            Alert.AlertType.INFORMATION,
-                            "ÉXITO",
-                            "Cliente eliminado correctamente."
-                    );
-                }
-
-            } catch (SQLException e) {
-                mostrarAlerta(
-                        Alert.AlertType.ERROR,
-                        "ERROR",
-                        "No se pudo eliminar el cliente. Puede tener servicios asociados."
-                );
-            }
-        }
-    }
-
+    // Cargar cliente seleccionado en el formulario
     public void seleccionarCliente() {
 
         Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
@@ -451,6 +254,7 @@ public class Controller {
         }
     }
 
+    // Modificar cliente
     public void guardarModificacionCliente() {
 
         Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
@@ -507,6 +311,124 @@ public class Controller {
         }
     }
 
+    // Eliminar cliente
+    public void eliminarCliente() {
+
+        Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
+
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un cliente para eliminar."
+            );
+            return;
+        }
+
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Eliminar cliente");
+        alerta.setHeaderText("¿Está seguro de eliminar este cliente?");
+        alerta.setContentText("RUT: " + seleccionado.getRut());
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+
+            try {
+                boolean eliminado = dao.eliminarCliente(seleccionado.getRut());
+
+                if (eliminado) {
+                    listaClientes.remove(seleccionado);
+
+                    cbCliente.getItems().setAll(listaClientes);
+
+                    mostrarAlerta(
+                            Alert.AlertType.INFORMATION,
+                            "ÉXITO",
+                            "Cliente eliminado correctamente."
+                    );
+                }
+
+            } catch (SQLException e) {
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "ERROR",
+                        "No se pudo eliminar el cliente. Puede tener servicios asociados."
+                );
+            }
+        }
+    }
+
+    //  SERVICIOS
+
+    // Botón registrar: elige según el tipo de servicio
+    public void selectServicio() throws SQLException, IOException {
+        if (cbTservicio.getValue() == ETipoServicio.PESO) {
+            crearSPeso();
+        } else {
+            crearSSeco();
+        }
+    }
+
+    // Crear servicio por PESO
+    public void crearSPeso() throws SQLException, IOException {
+        String codigo = txtCodigo.getText();
+        LocalDate date = LocalDate.now();
+        double peso = (double) spPeso.getValue();
+        EModalidad modalidad = cbModalidad.getValue();
+        Cliente cliente = cbCliente.getValue();
+        try {
+            sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
+            dao.createPeso(sPeso);
+            obtenerDatos();
+        } catch (IllegalArgumentException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        }
+    }
+
+    // Crear servicio SECO
+    public void crearSSeco() {
+        int valorCat;
+
+        String codigo = txtCodigo.getText();
+        LocalDate date = LocalDate.now();
+        EModalidad modalidad = cbModalidad.getValue();
+        int cantidad = spCantidad.getValue();
+
+        String categoria = cbCategoria.getValue();
+        Cliente cliente = cbCliente.getValue();
+
+        if (categoria.contains("$2.500")) {
+            valorCat = 2500;
+        } else if (categoria.contains("$3.000")) {
+            valorCat = 3000;
+        } else if (categoria.contains("5000")) {
+            valorCat = 5000;
+        } else {
+            valorCat = 7000;
+        }
+        try {
+            sSeco = new SSeco(codigo, date, ETipoServicio.SECO, modalidad, EEstado.PENDIENTE, cliente, cantidad, valorCat);
+            dao.createSeco(sSeco);
+            listaServicios.add(sSeco);
+            obtenerDatos();
+        } catch (IllegalArgumentException | SQLException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        }
+    }
+
+    // Cambio de vista dependiente del tipo de servicio
+    private void cambiarVistaServicio(ETipoServicio nuevo) {
+        boolean esSeco = (nuevo == ETipoServicio.SECO);
+
+        vbDatosSeco.setVisible(esSeco);
+        vbDatosSeco.setManaged(esSeco);
+        vbDatosSeco.setDisable(!esSeco);
+
+        vbDatosPeso.setVisible(!esSeco);
+        vbDatosPeso.setManaged(!esSeco);
+        vbDatosPeso.setDisable(esSeco);
+    }
+
+    // Cargar servicio seleccionado en el formulario
     public void seleccionarServicio() {
 
         Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
@@ -556,6 +478,7 @@ public class Controller {
         }
     }
 
+    // Modificar servicio
     public void guardarModificacionServicio() {
 
         Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
@@ -647,6 +570,98 @@ public class Controller {
         }
     }
 
+    // Eliminar servicio
+    public void eliminarServicio() {
+
+        // Obtener la fila seleccionada
+        Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
+
+        // Verificar que exista una selección
+        if (seleccionado == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar un servicio en la tabla para eliminar."
+            );
+            return;
+        }
+
+        // Confirmación
+        Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+        alerta.setTitle("Eliminar servicio");
+        alerta.setHeaderText("¿Está seguro de eliminar esta orden?");
+        alerta.setContentText("Código: " + seleccionado.getCodigo());
+
+        if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+
+            try {
+                boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
+
+                if (eliminado) {
+                    listaServicios.remove(seleccionado);
+
+                    mostrarAlerta(
+                            Alert.AlertType.INFORMATION,
+                            "ÉXITO",
+                            "Servicio eliminado correctamente."
+                    );
+                } else {
+                    mostrarAlerta(
+                            Alert.AlertType.WARNING,
+                            "ATENCIÓN",
+                            "No se encontró el servicio en la base de datos."
+                    );
+                }
+
+            } catch (SQLException e) {
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "ERROR",
+                        "No se pudo eliminar el servicio: " + e.getMessage()
+                );
+            }
+        }
+    }
+
+    // Filtrar
+    public void filtrar() throws SQLException {
+
+        String valor = cbFiltro.getValue();
+        String buscar = txtBusqueda.getText();
+
+        List<Servicio> s = new ArrayList<>();
+
+        if(buscar.isEmpty()){
+            obtenerDatos();
+            return;
+        }
+
+        switch (valor) {
+            case "Codigo":
+                 s = dao.filtrarServicio(buscar, 1);
+                 listaServicios.setAll(s);
+            case "Nombre":
+                s = dao.filtrarServicio(buscar, 2);
+                listaServicios.setAll(s);
+            case "Apellido":
+                s = dao.filtrarServicio(buscar, 3);
+                listaServicios.setAll(s);
+            default:
+                break;
+        }
+    }
+
+
+
+
+
+
+
+
+
+    //  GENERALES (RESTABLECER, LIMPIAR, AUXILIARES)
+
+    // Restablecer todo
     public void restablecerTodo() {
 
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
@@ -730,5 +745,36 @@ public class Controller {
                     "No se pudieron eliminar los datos: " + e.getMessage()
             );
         }
+    }
+
+    // Limpiar datos del formulario
+    public void limpiarDatos() {
+        txtCodigo.setText("");
+        txtRut.setText("");
+        txtNombre.setText("");
+        txtApellido.setText("");
+        txtTelefono.setText("");
+        txtCorreo.setText("");
+        spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
+        spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 0, 1));
+        cbCliente.getSelectionModel().clearSelection();
+        cbCategoria.getSelectionModel().clearSelection();
+        cbModalidad.getSelectionModel().clearSelection();
+    }
+
+    // Alertas
+    public void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
+
+    // ToString (se usa para mostrar la fecha de hoy)
+    @Override
+    public String toString() {
+        final StringBuilder sb = new StringBuilder("");
+        sb.append(date);
+        return sb.toString();
     }
 }

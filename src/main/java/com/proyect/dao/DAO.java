@@ -436,4 +436,92 @@ public class DAO {
             }
         }
     }
+
+
+
+
+
+
+
+    public ArrayList<Servicio> filtrarServicio(String buscar, int categoria) throws SQLException {
+        ArrayList<Servicio> lista = new ArrayList<>();
+
+        final String sql = """
+                SELECT
+                    s.id_servicio,
+                    s.fecha_servicio,
+                    s.valor_total,
+                    s.id_tp_servicio,
+                    s.id_estado,
+                    s.id_modalidad,
+                    sp.peso_kg,
+                    ss.cantidad,
+                    ss.valor_categoria,
+                    c.run,
+                    c.nombres_cliente,
+                    c.apellidos_cliente,
+                    c.telefono_cliente,
+                    c.correo_cliente
+                FROM `servicio` s
+                INNER JOIN `cliente` c ON s.run_cliente = c.run
+                LEFT JOIN `servicio_peso` sp ON sp.id_servicio = s.id_servicio
+                LEFT JOIN `servicio_seco` ss ON ss.id_servicio = s.id_servicio
+                """;
+
+        String where;
+        String parametro;
+
+        switch (categoria) {
+            case 1 -> {
+                where = "WHERE s.id_servicio = ?";
+                parametro = buscar;
+            }
+            case 2 -> {
+                where = "WHERE c.nombres_cliente LIKE ?";
+                parametro = "%" + buscar + "%";
+            }
+            case 3 -> {
+                where = "WHERE c.apellidos_cliente LIKE ?";
+                parametro = "%" + buscar + "%";
+            }
+            default -> {
+                return lista;
+            }
+        }
+
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql + where)) {
+
+            ps.setString(1, parametro);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearServicio(rs));
+                }
+            }
+        }
+        return lista;
+    }
+
+    private Servicio mapearServicio(ResultSet rs) throws SQLException {
+        ETipoServicio tipo = ETipoServicio.values()[rs.getInt("id_tp_servicio") - 1];
+        EModalidad modalidad = EModalidad.values()[rs.getInt("id_modalidad") - 1];
+        EEstado estado = EEstado.values()[rs.getInt("id_estado") - 1];
+
+        if (tipo == ETipoServicio.PESO) {
+            return new SPeso(
+                    rs.getString("id_servicio"),
+                    rs.getDate("fecha_servicio").toLocalDate(),
+                    tipo, modalidad, estado,
+                    crearCliente(rs),
+                    rs.getDouble("peso_kg"));
+        }
+        return new SSeco(
+                rs.getString("id_servicio"),
+                rs.getDate("fecha_servicio").toLocalDate(),
+                tipo, modalidad, estado,
+                crearCliente(rs),
+                rs.getInt("cantidad"),
+                rs.getInt("valor_categoria"));
+    }
 }

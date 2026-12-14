@@ -232,7 +232,7 @@
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </ComboBox>
-                                    <Button fx:id="btnBuscar" mnemonicParsing="false" prefHeight="26.0" prefWidth="100.0" text="Buscar">
+                                    <Button fx:id="btnBuscar" onAction="#filtrar" mnemonicParsing="false" prefHeight="26.0" prefWidth="100.0" text="Buscar">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
