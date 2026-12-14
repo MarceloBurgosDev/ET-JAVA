@@ -72,6 +72,7 @@ public class Controller {
     @FXML private ComboBox<ETipoServicio> cbTservicio;
     @FXML private ComboBox<EModalidad> cbModalidad;
     @FXML private ComboBox<String> cbFiltro;
+    @FXML private ComboBox<String> cbFiltroCliente;
 
     // ---------- Spinner ----------
     @FXML private Spinner<Integer> spCantidad;
@@ -111,6 +112,7 @@ public class Controller {
     public ObservableList<Cliente> listaClientes;
     public ObservableList<String> listaCategoria;
     public ObservableList<String> listaFiltro;
+    public ObservableList<String> listaFiltroCliente;
 
     DAO dao = new DAO();
 
@@ -166,9 +168,14 @@ public class Controller {
         listaCategoria.add("Abrigo - $7.000");
 
         listaFiltro = FXCollections.observableArrayList();
-        listaFiltro.add("Codigo");
+        listaFiltro.add("Código");
         listaFiltro.add("Nombre");
         listaFiltro.add("Apellido");
+
+        listaFiltroCliente = FXCollections.observableArrayList();
+        listaFiltroCliente.add("Código");
+        listaFiltroCliente.add("Nombre");
+        listaFiltroCliente.add("Apellido");
 
         // TableView
         tvOrdn.setItems(listaServicios);
@@ -180,6 +187,7 @@ public class Controller {
         cbCliente.getItems().setAll(listaClientes);
         cbCategoria.getItems().setAll(listaCategoria);
         cbFiltro.getItems().setAll(listaFiltro);
+        //cb.getItems().setAll(listaFiltroCliente);
 
         // Fijos en datos a ingresar
         txtEstado.setText("PENDIENTE");
@@ -356,6 +364,13 @@ public class Controller {
             }
         }
     }
+
+    public void filtrarClientes(){
+
+    }
+
+
+
 
     //  SERVICIOS
 
@@ -637,7 +652,7 @@ public class Controller {
         }
 
         switch (valor) {
-            case "Codigo":
+            case "Código":
                  s = dao.filtrarServicio(buscar, 1);
                  listaServicios.setAll(s);
             case "Nombre":

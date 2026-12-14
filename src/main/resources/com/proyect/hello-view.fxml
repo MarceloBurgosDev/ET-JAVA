@@ -411,6 +411,11 @@
                               <HBox prefHeight="33.0" prefWidth="700.0">
                                  <children>
                                     <TextField fx:id="txtBusquedaCliente" prefHeight="26.0" prefWidth="530.0" promptText="RUT, nombre o apellido" />
+                                    <ComboBox fx:id="cbFiltroCliente" prefHeight="26.0" prefWidth="120.0">
+                                       <HBox.margin>
+                                          <Insets left="10.0" />
+                                       </HBox.margin>
+                                    </ComboBox>
                                     <Button fx:id="btnBuscarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="56.0" text="Buscar">
                                        <HBox.margin>
                                           <Insets left="10.0" />

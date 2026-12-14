@@ -313,6 +313,53 @@ public class DAO {
         }
     }
 
+    public List<Cliente> filtrarCliente(String buscar, int categoria){
+        ArrayList<Cliente> lista = new ArrayList<>();
+        final String sql = """
+                SELECT * FROM cliente
+                """;
+
+        String where;
+        String parametro;
+
+        switch (categoria) {
+            case 1 -> {
+                where = "WHERE run = ?";
+                parametro = buscar;
+            }
+            case 2 -> {
+                where = "WHERE nombres_cliente LIKE ?";
+                parametro = "%" + buscar + "%";
+            }
+            case 3 -> {
+                where = "WHERE apellidos_cliente LIKE ?";
+                parametro = "%" + buscar + "%";
+            }
+            default -> {
+                return lista;
+            }
+        }
+
+        try (Connection conexion = Conexion.conectar();
+        PreparedStatement ps = conexion.prepareStatement(sql + where)){
+            ps.setString(1, parametro);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(crearCliente(rs));
+                }
+                return lista;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+
+
+
+
     // MODIFICAR SERVICIO PESO
     public boolean modificarPeso(SPeso peso) throws SQLException {
 
