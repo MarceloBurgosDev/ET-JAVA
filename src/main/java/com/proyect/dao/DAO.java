@@ -324,8 +324,8 @@ public class DAO {
 
         switch (categoria) {
             case 1 -> {
-                where = "WHERE run = ?";
-                parametro = buscar;
+                where = "WHERE run LIKE ?";
+                parametro = "%" + buscar + "%";
             }
             case 2 -> {
                 where = "WHERE nombres_cliente LIKE ?";
@@ -520,8 +520,8 @@ public class DAO {
 
         switch (categoria) {
             case 1 -> {
-                where = "WHERE s.id_servicio = ?";
-                parametro = buscar;
+                where = "WHERE s.id_servicio LIKE ?";
+                parametro = "%" + buscar+ "%";
             }
             case 2 -> {
                 where = "WHERE c.nombres_cliente LIKE ?";

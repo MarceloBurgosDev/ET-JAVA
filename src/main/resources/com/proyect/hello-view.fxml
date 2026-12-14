@@ -232,12 +232,12 @@
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </ComboBox>
-                                    <Button fx:id="btnBuscar" onAction="#filtrar" mnemonicParsing="false" prefHeight="26.0" prefWidth="100.0" text="Buscar">
+                                    <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#filtrar" prefHeight="26.0" prefWidth="100.0" text="Buscar">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarfiltro" mnemonicParsing="false" onAction="#limpiarDatos" prefHeight="26.0" prefWidth="120.0" text="Limpiar filtro">
+                                    <Button fx:id="btnLimpiarfiltro" mnemonicParsing="false" onAction="#limpiarFiltroServicio" prefHeight="26.0" prefWidth="120.0" text="Limpiar filtro">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
@@ -410,18 +410,18 @@
                               </Label>
                               <HBox prefHeight="33.0" prefWidth="700.0">
                                  <children>
-                                    <TextField fx:id="txtBusquedaCliente" prefHeight="26.0" prefWidth="530.0" promptText="RUT, nombre o apellido" />
-                                    <ComboBox fx:id="cbFiltroCliente" prefHeight="26.0" prefWidth="120.0">
+                                    <TextField fx:id="txtBusquedaCliente" prefHeight="26.0" prefWidth="434.0" promptText="RUT, nombre o apellido" />
+                                    <ComboBox fx:id="cbFiltroCliente" prefHeight="26.0" prefWidth="90.0">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </ComboBox>
-                                    <Button fx:id="btnBuscarCliente" mnemonicParsing="false" prefHeight="26.0" prefWidth="56.0" text="Buscar">
+                                    <Button fx:id="btnBuscarCliente" mnemonicParsing="false" onAction="#filtrarClientes" prefHeight="26.0" prefWidth="60.0" text="Buscar">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnLimpiarFiltroCliente" mnemonicParsing="false" onAction="#limpiarDatos" prefHeight="26.0" prefWidth="90.0" text="Limpiar filtro">
+                                    <Button fx:id="btnLimpiarFiltroCliente" mnemonicParsing="false" onAction="#limpiarFiltroCliente" prefHeight="26.0" prefWidth="90.0" text="Limpiar filtro">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>

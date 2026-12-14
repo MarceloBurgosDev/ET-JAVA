@@ -173,7 +173,7 @@ public class Controller {
         listaFiltro.add("Apellido");
 
         listaFiltroCliente = FXCollections.observableArrayList();
-        listaFiltroCliente.add("Código");
+        listaFiltroCliente.add("Run");
         listaFiltroCliente.add("Nombre");
         listaFiltroCliente.add("Apellido");
 
@@ -187,7 +187,7 @@ public class Controller {
         cbCliente.getItems().setAll(listaClientes);
         cbCategoria.getItems().setAll(listaCategoria);
         cbFiltro.getItems().setAll(listaFiltro);
-        //cb.getItems().setAll(listaFiltroCliente);
+        cbFiltroCliente.getItems().setAll(listaFiltroCliente);
 
         // Fijos en datos a ingresar
         txtEstado.setText("PENDIENTE");
@@ -366,8 +366,39 @@ public class Controller {
     }
 
     public void filtrarClientes(){
+        String buscar = txtBusquedaCliente.getText();
+        String filtro = cbFiltroCliente.getValue();
+
+        if (buscar.isEmpty()) {
+            listaClientes.setAll(dao.obtenerDataCliente());
+            return;
+        }
+
+        if (filtro == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCION",
+                    "Debe seleccionar una categoria de busqueda."
+            );
+            return;
+        }
+
+        int categoria;
+        switch (filtro) {
+            case "Run" -> categoria = 1;
+            case "Nombre" -> categoria = 2;
+            case "Apellido" -> categoria = 3;
+            default -> {
+                return;
+            }
+        }
+
+        listaClientes.setAll(
+                dao.filtrarCliente(buscar, categoria)
+        );
 
     }
+
 
 
 
@@ -641,37 +672,58 @@ public class Controller {
     // Filtrar
     public void filtrar() throws SQLException {
 
-        String valor = cbFiltro.getValue();
         String buscar = txtBusqueda.getText();
+        String valor = cbFiltro.getValue();
 
-        List<Servicio> s = new ArrayList<>();
-
-        if(buscar.isEmpty()){
-            obtenerDatos();
+        if (buscar.isEmpty()) {
+            listaServicios.setAll(dao.obtenerTodosServicios());
             return;
         }
 
-        switch (valor) {
-            case "Código":
-                 s = dao.filtrarServicio(buscar, 1);
-                 listaServicios.setAll(s);
-            case "Nombre":
-                s = dao.filtrarServicio(buscar, 2);
-                listaServicios.setAll(s);
-            case "Apellido":
-                s = dao.filtrarServicio(buscar, 3);
-                listaServicios.setAll(s);
-            default:
-                break;
+        if (valor == null) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe seleccionar una categoría de búsqueda."
+            );
+            return;
         }
+
+        int categoria;
+
+        switch (valor) {
+            case "Código" -> categoria = 1;
+            case "Nombre" -> categoria = 2;
+            case "Apellido" -> categoria = 3;
+            default -> {
+                return;
+            }
+        }
+
+        listaServicios.setAll(
+                dao.filtrarServicio(buscar, categoria)
+        );
     }
 
+    // Limpiar filtro de clientes
+    public void limpiarFiltroCliente() {
 
+        txtBusquedaCliente.clear();
 
+        cbFiltroCliente.getSelectionModel().clearSelection();
 
+        listaClientes.setAll(dao.obtenerDataCliente());
+    }
 
+    // Limpiar filtro de servicios
+    public void limpiarFiltroServicio() {
 
+        txtBusqueda.clear();
 
+        cbFiltro.getSelectionModel().clearSelection();
+
+        listaServicios.setAll(dao.obtenerTodosServicios());
+    }
 
 
     //  GENERALES (RESTABLECER, LIMPIAR, AUXILIARES)
@@ -792,4 +844,6 @@ public class Controller {
         sb.append(date);
         return sb.toString();
     }
+
+
 }
