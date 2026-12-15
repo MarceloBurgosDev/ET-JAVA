@@ -444,7 +444,7 @@
                         </VBox>
                         <HBox layoutX="330.0" layoutY="549.0" prefHeight="26.0" prefWidth="660.0">
                            <children>
-                              <Label prefHeight="18.0" prefWidth="472.0" text="4 clientes visualizados" />
+                              <Label fx:id="clientesEnTabla" prefHeight="18.0" prefWidth="472.0" text="-" />
                               <Button fx:id="btnModificarCliente" mnemonicParsing="false" onAction="#guardarModificacionCliente" prefHeight="26.0" prefWidth="150.0" text="Modificar" />
                               <Button fx:id="btnEliminarCliente" mnemonicParsing="false" onAction="#eliminarCliente" prefHeight="26.0" prefWidth="80.0" text="Eliminar">
                                  <HBox.margin>

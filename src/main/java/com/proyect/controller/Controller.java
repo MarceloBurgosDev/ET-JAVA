@@ -101,6 +101,7 @@ public class Controller {
     @FXML private Label lblTotal;
     @FXML private Label lblFinal;
     @FXML private Label lblOrdenesVisibles;
+    @FXML private Label clientesEnTabla;
     @FXML private Label lbltotalServicios;
 
     // ---------- VBox ----------
@@ -183,6 +184,7 @@ public class Controller {
         listaServicios = FXCollections.observableArrayList();
         listaServicios.addListener((ListChangeListener<Servicio>) cambio -> actualizarTotalTabla());
         listaClientes = FXCollections.observableArrayList();
+        listaClientes.addListener((ListChangeListener<Cliente>) cambio -> mostrarClientes());
         listaCategoria = FXCollections.observableArrayList();
         listaCategoria.add("Camiseta - $2.500");
         listaCategoria.add("Pantalon - $3.000");
@@ -190,9 +192,9 @@ public class Controller {
         listaCategoria.add("Abrigo - $7.000");
 
         listaFiltro = FXCollections.observableArrayList();
-        listaFiltro.add("Código");
-        listaFiltro.add("Nombre");
-        listaFiltro.add("Apellido");
+        listaFiltro.add("Todos");
+        listaFiltro.add("Pendientes");
+        listaFiltro.add("Entregados");
 
         listaFiltroCliente = FXCollections.observableArrayList();
         listaFiltroCliente.add("Run");
@@ -502,7 +504,6 @@ public class Controller {
         txtCodigo.setText(seleccionado.getCodigo());
         txtFecha.setText(seleccionado.getFechaIngreso().toString());
         txtEstado.setText(seleccionado.getEstado().toString());
-
         // Cliente
         for (Cliente c : listaClientes) {
             if (c.getRut().equals(seleccionado.getCliente().getRut())) {
@@ -533,6 +534,7 @@ public class Controller {
                 }
             }
         }
+        cbCliente.setDisable(true);
     }
 
     // Modificar servicio
@@ -601,7 +603,6 @@ public class Controller {
 
     // Eliminar servicio
     public void eliminarServicio() {
-
         // Obtener la fila seleccionada
         Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
 
@@ -618,17 +619,21 @@ public class Controller {
         alerta.setContentText("Código: " + seleccionado.getCodigo());
 
         if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            try {
-                boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
-                if (eliminado) {
-                    listaServicios.remove(seleccionado);
-                    mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Servicio eliminado correctamente.");
-                } else {
-                    mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","No se encontró el servicio en la base de datos.");
+            if(seleccionado.confirmEliminar()){
+                try {
+                    boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
+                    if (eliminado) {
+                        listaServicios.remove(seleccionado);
+                        mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Servicio eliminado correctamente.");
+                    } else {
+                        mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","No se encontró el servicio en la base de datos.");
+                    }
+                } catch (SQLException e) {
+                    mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: " + e.getMessage());
                 }
-
-            } catch (SQLException e) {
-                mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: " + e.getMessage());
+            }
+            else {
+                mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: Este servicio esta catalogado como 'Entregado'");
             }
         }
     }
@@ -638,26 +643,25 @@ public class Controller {
     private void cambioEstadoServicio() {
         for (Servicio s : listaServicios) {
             if (s.getCodigo().equals(txtCodigo.getText())) {
-                if (txtEstado.getText().equals("PENDIENTE")) {
-                    Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
-                    alerta.setTitle("ENTREGA");
-                    alerta.setHeaderText("¿Está seguro de marcar este servicio como entregado?");
-                    alerta.setContentText(
-                            "Se asignará el servicio como entregado.\n" +
-                            "Esta acción no se puede deshacer."
-                    );
-                    if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
-                        return;
-                    }
+                Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+                alerta.setTitle("ENTREGA");
+                alerta.setHeaderText("¿Está seguro de marcar este servicio como entregado?");
+                alerta.setContentText(
+                        "Se asignará el servicio como entregado.\n" +
+                        "Esta acción no se puede deshacer."
+                );
+                if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+                    return;
+                }
+                try {
                     s.cambioEstado();
                     dao.cambioEstadoServicio(s);
                     obtenerDatos();
                     mostrarAlerta(Alert.AlertType.INFORMATION, "EXITO", "El servicio " + s.getCodigo() + " ha sido registrado como entregado.");
-                    return;
-                } else {
-                    mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El servicio actual " + s.getCodigo() + " ya esta entregado.");
-                    return;
+                } catch (IllegalArgumentException e) {
+                    mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
                 }
+                return;
             }
         }
         mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El servicio no existe.");
@@ -680,11 +684,12 @@ public class Controller {
 
         int categoria;
         switch (valor) {
-            case "Código" -> categoria = 1;
-            case "Nombre" -> categoria = 2;
-            case "Apellido" -> categoria = 3;
+            case "Todos" -> categoria = 1;
+            case "Pendientes" -> categoria = 2;
+            case "Entregados" -> categoria = 3;
             default -> { return; }
         }
+
         listaServicios.setAll(
                 dao.filtrarServicio(buscar, categoria)
         );
@@ -875,4 +880,7 @@ public class Controller {
         lblOrdenesVisibles.setText(String.valueOf(listaServicios.size()));
     }
 
+    public void mostrarClientes() {
+        clientesEnTabla.setText(String.valueOf(listaClientes.size()) + " Clientes registrados.");
+    }
 }

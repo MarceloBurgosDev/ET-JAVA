@@ -84,6 +84,17 @@ public abstract class Servicio {
         if (getEstado() == EEstado.PENDIENTE){
             setEstado(EEstado.ENTREGADO);
         }
+        else {
+            throw new IllegalArgumentException("El servicio ya se encuentra Entregado.");
+        }
     }
+    public boolean confirmEliminar(){
+        if(getEstado() != EEstado.ENTREGADO){
+            return true;
+        }
+        return false;
+    }
+
+
 }
 

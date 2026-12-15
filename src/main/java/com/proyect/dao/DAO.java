@@ -496,52 +496,50 @@ public class DAO {
         ArrayList<Servicio> lista = new ArrayList<>();
 
         final String sql = """
-                SELECT
-                    s.id_servicio,
-                    s.fecha_servicio,
-                    s.valor_total,
-                    s.id_tp_servicio,
-                    s.id_estado,
-                    s.id_modalidad,
-                    sp.peso_kg,
-                    ss.cantidad,
-                    ss.valor_categoria,
-                    c.run,
-                    c.nombres_cliente,
-                    c.apellidos_cliente,
-                    c.telefono_cliente,
-                    c.correo_cliente
-                FROM `servicio` s
-                INNER JOIN `cliente` c ON s.run_cliente = c.run
-                LEFT JOIN `servicio_peso` sp ON sp.id_servicio = s.id_servicio
-                LEFT JOIN `servicio_seco` ss ON ss.id_servicio = s.id_servicio
-                """;
+            SELECT
+                s.id_servicio,
+                s.fecha_servicio,
+                s.valor_total,
+                s.id_tp_servicio,
+                s.id_estado,
+                s.id_modalidad,
+                sp.peso_kg,
+                ss.cantidad,
+                ss.valor_categoria,
+                c.run,
+                c.nombres_cliente,
+                c.apellidos_cliente,
+                c.telefono_cliente,
+                c.correo_cliente
+            FROM `servicio` s
+            INNER JOIN `cliente` c ON s.run_cliente = c.run
+            LEFT JOIN `servicio_peso` sp ON sp.id_servicio = s.id_servicio
+            LEFT JOIN `servicio_seco` ss ON ss.id_servicio = s.id_servicio
+            """;
 
-        String where;
-        String parametro;
-
+        // 1 = Todos, 2 = Pendientes, 3 = Entregados
+        String where = "WHERE 1 = 1";
         switch (categoria) {
-            case 1 -> {
-                where = "WHERE s.id_servicio LIKE ?";
-                parametro = "%" + buscar+ "%";
-            }
-            case 2 -> {
-                where = "WHERE c.nombres_cliente LIKE ?";
-                parametro = "%" + buscar + "%";
-            }
-            case 3 -> {
-                where = "WHERE c.apellidos_cliente LIKE ?";
-                parametro = "%" + buscar + "%";
-            }
-            default -> {
-                return lista;
-            }
+            case 1 -> { }
+            case 2 -> where += " AND s.id_estado = 1";
+            case 3 -> where += " AND s.id_estado = 2";
+            default -> { return lista; }
+        }
+
+        boolean hayTexto = buscar != null && !buscar.isBlank();
+        if (hayTexto) {
+            where += " AND (c.nombres_cliente LIKE ? OR c.apellidos_cliente LIKE ? OR s.id_servicio LIKE ?)";
         }
 
         try (Connection conexion = Conexion.conectar();
              PreparedStatement ps = conexion.prepareStatement(sql + where)) {
 
-            ps.setString(1, parametro);
+            if (hayTexto) {
+                String patron = "%" + buscar.trim() + "%";
+                ps.setString(1, patron);
+                ps.setString(2, patron);
+                ps.setString(3, patron);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
