@@ -15,18 +15,25 @@ public abstract class Servicio {
     // Constructor
     public Servicio() {}
 
-    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) {
-        this.codigo = codigo;
+    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) throws IllegalAccessException {
+        setCodigo(codigo);
         this.fechaIngreso = fechaIngreso;
         this.servicio = servicio;
         this.modalidad = modalidad;
         this.estado = estado;
-        this.cliente = cliente;
+        setCliente(cliente);
     }
 
     // Getters y Setters
     public String getCodigo() { return codigo; }
-    public void setCodigo(String codigo) { this.codigo = codigo; }
+    public void setCodigo(String codigo) throws IllegalAccessException {
+        if(!codigo.isEmpty() && codigo != null){
+            this.codigo = codigo;
+        }
+        else {
+            throw new IllegalAccessException("El codigo no puede ser nulo o vacio, ingresa un codigo.");
+        }
+    }
 
     public LocalDate getFechaIngreso() { return fechaIngreso; }
     public void setFechaIngreso(LocalDate fechaIngreso) { this.fechaIngreso = fechaIngreso; }
@@ -41,11 +48,20 @@ public abstract class Servicio {
     public void setEstado(EEstado estado) { this.estado = estado; }
 
     public Cliente getCliente() { return cliente; }
-    public void setCliente(Cliente cliente) { this.cliente = cliente; }
+    public void setCliente(Cliente cliente) throws IllegalArgumentException {
+        if (cliente != null){
+            this.cliente = cliente;
+        }
+        else{
+            throw new IllegalArgumentException("ERROR: Se le debe asignar un cliente para poder registrar un servicio, por favor intenta de nuevo.");
+        }
+    }
 
     public String getNombreCliente() {
         return cliente.getNombres() + " " + cliente.getApellidos();
     }
+    public abstract double getTotal();
+    public abstract double getValorBase();
 
     // Metodos
     public void cambioEstado(){

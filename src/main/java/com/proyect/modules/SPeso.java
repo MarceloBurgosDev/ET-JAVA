@@ -16,7 +16,7 @@ public class SPeso extends Servicio implements ICalculos{
     // Constructores
     public SPeso(){}
     public SPeso(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad,
-                 EEstado estado, Cliente cliente, double peso) {
+                 EEstado estado, Cliente cliente, double peso) throws IllegalAccessException {
         super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
         setPeso(peso);
         setValorBase();

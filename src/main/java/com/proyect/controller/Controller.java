@@ -3,6 +3,7 @@ package com.proyect.controller;
 import com.proyect.dao.DAO;
 import com.proyect.modules.*;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -100,6 +101,7 @@ public class Controller {
     @FXML private Label lblTotal;
     @FXML private Label lblFinal;
     @FXML private Label lblOrdenesVisibles;
+    @FXML private Label lbltotalServicios;
 
     // ---------- VBox ----------
     @FXML private VBox vbDatosPeso;
@@ -223,6 +225,8 @@ public class Controller {
                 seleccionarServicio();
             }
         });
+
+
     }
 
 
@@ -422,6 +426,8 @@ public class Controller {
             obtenerDatos();
         } catch (IllegalArgumentException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+        } catch (IllegalAccessException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
 
@@ -433,6 +439,10 @@ public class Controller {
         int cantidad = spCantidad.getValue();
 
         String categoria = cbCategoria.getValue();
+        if(categoria == null){
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR PARA CREAR SERVICIO", "La categoria no puede ser nula, debes seleccionar una.");
+            return;
+        }
         Cliente cliente = cbCliente.getValue();
 
         int valorCat = valorCategoria(categoria);
@@ -441,12 +451,12 @@ public class Controller {
             dao.createSeco(sSeco);
             listaServicios.add(sSeco);
             obtenerDatos();
-        } catch (IllegalArgumentException | SQLException e) {
+        } catch (IllegalArgumentException | SQLException | IllegalAccessException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
 
-    // Valor numérico de una categoría (ej: "Camiseta - $2.500" -> 2500)
+    // Valor numérico de una categoría
     private int valorCategoria(String categoria) {
         if (categoria.contains("$2.500")) {
             return 2500;
@@ -454,8 +464,10 @@ public class Controller {
             return 3000;
         } else if (categoria.contains("$5.000")) {
             return 5000;
-        } else {
+        } else if (categoria.contains("$7.000")){
             return 7000;
+        } else{
+            return 0;
         }
     }
 
@@ -591,6 +603,8 @@ public class Controller {
                     "ERROR",
                     "No se pudo modificar el servicio: " + e.getMessage()
             );
+        } catch (IllegalAccessException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
         }
     }
 

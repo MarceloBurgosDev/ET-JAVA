@@ -97,6 +97,8 @@ public class DAO {
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -138,7 +140,7 @@ public class DAO {
             }
             return lista;
 
-        } catch (SQLException e) {
+        } catch (SQLException | IllegalAccessException e) {
             throw new RuntimeException(e);
         }
     }
@@ -545,12 +547,14 @@ public class DAO {
                 while (rs.next()) {
                     lista.add(mapearServicio(rs));
                 }
+            } catch (IllegalAccessException e) {
+                throw new RuntimeException(e);
             }
         }
         return lista;
     }
 
-    private Servicio mapearServicio(ResultSet rs) throws SQLException {
+    private Servicio mapearServicio(ResultSet rs) throws SQLException, IllegalAccessException {
         ETipoServicio tipo = ETipoServicio.values()[rs.getInt("id_tp_servicio") - 1];
         EModalidad modalidad = EModalidad.values()[rs.getInt("id_modalidad") - 1];
         EEstado estado = EEstado.values()[rs.getInt("id_estado") - 1];

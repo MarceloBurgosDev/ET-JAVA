@@ -300,12 +300,12 @@
                               </HBox>
                               <HBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="26.0" prefWidth="691.0">
                                  <children>
-                                    <Label prefHeight="26.0" prefWidth="40.0" text="Total: $">
+                                    <Label fx:id="totalServicios" prefHeight="26.0" prefWidth="40.0" text="Total: $">
                                        <HBox.margin>
                                           <Insets left="10.0" />
                                        </HBox.margin>
                                     </Label>
-                                    <Label fx:id="lblTotal" prefHeight="26.0" prefWidth="210.0" text="-" />
+                                    <Label fx:id="lbltotalServicios" prefHeight="26.0" prefWidth="210.0" text="-" />
                                  </children>
                                  <padding>
                                     <Insets left="5.0" />

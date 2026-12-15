@@ -17,10 +17,10 @@ public class SSeco extends Servicio implements ICalculos {
 
     // Constructor
     public SSeco() {}
-    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int cantidad, int valorCategoria) {
+    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int cantidad, int valorCategoria) throws IllegalAccessException {
         super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
-        this.valorCategoria = valorCategoria;
-        this.cantidad = cantidad;
+        setValorCategoria(valorCategoria);
+        setCantidad(cantidad);
 
         setValorBase();
         calculoValorFinal();
@@ -28,10 +28,22 @@ public class SSeco extends Servicio implements ICalculos {
 
     // Getters y Setters
     public int getValorCategoria() { return valorCategoria; }
-    //public void setValorCategoria(int valorCategoria) { this.valorCategoria = valorCategoria; }
-
+    public void setValorCategoria(int valorCategoria) {
+        if (valorCategoria != 2500 && valorCategoria != 3000 && valorCategoria != 5000 && valorCategoria != 7000) {
+            throw new IllegalArgumentException("Debe seleccionar una categoría válida.");
+        }
+        else {
+            this.valorCategoria = valorCategoria;
+        }
+    }
     public int getCantidad() { return cantidad; }
-    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+    public void setCantidad(int cantidad) {
+        if(cantidad == 0 ){
+            throw new IllegalArgumentException("Debe ingresar una cantidad válida superior a 0.");
+        }
+        this.cantidad = cantidad;
+    }
+
 
     public double getValorBase() { return valorBase; }
     public void setValorBase() {
@@ -62,7 +74,7 @@ public class SSeco extends Servicio implements ICalculos {
     }
 
     @Override
-    public void calculoValorFinal() { // Arroja el total del servicio
+    public void calculoValorFinal() {
         double desc = calculoDescuento();
         double recargo = calculoRecargo();
         setTotal(getValorBase() - desc + recargo);
