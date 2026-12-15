@@ -158,8 +158,8 @@ public class DAO {
                 rs.getString("run"),
                 rs.getString("nombres_cliente"),
                 rs.getString("apellidos_cliente"),
-                rs.getString("telefono_cliente"),
-                rs.getString("correo_cliente"));
+                rs.getString("correo_cliente"),
+                rs.getString("telefono_cliente"));
     }
 
     // INSERT SERVICIO PESO
