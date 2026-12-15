@@ -537,7 +537,10 @@ public class Controller {
 
     // Modificar servicio
     public void guardarModificacionServicio() {
-
+        if(txtEstado.getText().equals("ENTREGADO")){
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR AL MODIFICAR", "No se puede modificar los datos de un pedido ya entregado.");
+            return;
+        }
         Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
 
         if (seleccionado == null) {
