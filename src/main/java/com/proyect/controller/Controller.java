@@ -146,7 +146,7 @@ public class Controller {
         cbTservicio.getItems().setAll(ETipoServicio.values());
 
         // Evento para cambio de VBOX
-        cbTservicio.valueProperty().addListener((obs, anterior, nuevo) -> {
+            cbTservicio.valueProperty().addListener((obs, anterior, nuevo) -> {
             if (nuevo != null) {
                 cambiarVistaServicio(nuevo);
             }
@@ -172,10 +172,16 @@ public class Controller {
 
         // Spinner
         spPeso.setValueFactory(new SpinnerValueFactory.DoubleSpinnerValueFactory(0, 100, 0, 1));
+        spPeso.valueProperty().addListener((obs, antiguo, nuevo) -> {
+            actualizarTotalSPeso();
+        });
         spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 0, 1));
-
+        spCantidad.valueProperty().addListener((obs, antiguo, nuevo)->{
+            actualizarTotalSSeco();
+        });
         // Listas
         listaServicios = FXCollections.observableArrayList();
+        listaServicios.addListener((ListChangeListener<Servicio>) cambio -> actualizarTotalTabla());
         listaClientes = FXCollections.observableArrayList();
         listaCategoria = FXCollections.observableArrayList();
         listaCategoria.add("Camiseta - $2.500");
@@ -226,7 +232,10 @@ public class Controller {
             }
         });
 
-
+        // Cambio de precios automaticos cuando se cambia el valor del combobox categoria en seccion SSeco.
+        cbCategoria.valueProperty().addListener((obs, anterior, nuevo)->{
+            actualizarTotalSSeco();
+        });
     }
 
 
@@ -424,9 +433,7 @@ public class Controller {
             sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
             dao.createPeso(sPeso);
             obtenerDatos();
-        } catch (IllegalArgumentException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
-        } catch (IllegalAccessException e) {
+        } catch (IllegalArgumentException | IllegalAccessException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
@@ -534,11 +541,7 @@ public class Controller {
         Servicio seleccionado = tvOrdn.getSelectionModel().getSelectedItem();
 
         if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un servicio para modificar."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar un servicio para modificar.");
             return;
         }
 
@@ -553,11 +556,8 @@ public class Controller {
                         seleccionado.getCliente(),
                         spPeso.getValue()
                 );
-
                 dao.modificarPeso(peso);
-
             } else if (seleccionado instanceof SSeco) {
-
                 String categoria = cbCategoria.getValue();
 
                 if (categoria == null) {
@@ -579,30 +579,18 @@ public class Controller {
                         spCantidad.getValue(),
                         valorCategoria(categoria)
                 );
-
                 dao.modificarSeco(seco);
             }
 
-            mostrarAlerta(
-                    Alert.AlertType.INFORMATION,
-                    "ÉXITO",
-                    "Servicio modificado correctamente."
-            );
+            mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Servicio modificado correctamente.");
 
             obtenerDatos();
             limpiarDatos();
 
         } catch (IllegalArgumentException e) {
-
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
-
         } catch (SQLException e) {
-
-            mostrarAlerta(
-                    Alert.AlertType.ERROR,
-                    "ERROR",
-                    "No se pudo modificar el servicio: " + e.getMessage()
-            );
+            mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo modificar el servicio: " + e.getMessage());
         } catch (IllegalAccessException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error", e.getMessage());
         }
@@ -616,11 +604,7 @@ public class Controller {
 
         // Verificar que exista una selección
         if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un servicio en la tabla para eliminar."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar un servicio en la tabla para eliminar.");
             return;
         }
 
@@ -633,29 +617,15 @@ public class Controller {
         if (alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
             try {
                 boolean eliminado = dao.eliminarServicio(seleccionado.getCodigo());
-
                 if (eliminado) {
                     listaServicios.remove(seleccionado);
-
-                    mostrarAlerta(
-                            Alert.AlertType.INFORMATION,
-                            "ÉXITO",
-                            "Servicio eliminado correctamente."
-                    );
+                    mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Servicio eliminado correctamente.");
                 } else {
-                    mostrarAlerta(
-                            Alert.AlertType.WARNING,
-                            "ATENCIÓN",
-                            "No se encontró el servicio en la base de datos."
-                    );
+                    mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","No se encontró el servicio en la base de datos.");
                 }
 
             } catch (SQLException e) {
-                mostrarAlerta(
-                        Alert.AlertType.ERROR,
-                        "ERROR",
-                        "No se pudo eliminar el servicio: " + e.getMessage()
-                );
+                mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: " + e.getMessage());
             }
         }
     }
@@ -671,7 +641,7 @@ public class Controller {
                     alerta.setHeaderText("¿Está seguro de marcar este servicio como entregado?");
                     alerta.setContentText(
                             "Se asignará el servicio como entregado.\n" +
-                                    "Esta acción no se puede deshacer."
+                            "Esta acción no se puede deshacer."
                     );
                     if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
                         return;
@@ -701,22 +671,16 @@ public class Controller {
             return;
         }
         if (valor == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar una categoría de búsqueda."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar una categoría de búsqueda.");
             return;
         }
-        int categoria;
 
+        int categoria;
         switch (valor) {
             case "Código" -> categoria = 1;
             case "Nombre" -> categoria = 2;
             case "Apellido" -> categoria = 3;
-            default -> {
-                return;
-            }
+            default -> { return; }
         }
         listaServicios.setAll(
                 dao.filtrarServicio(buscar, categoria)
@@ -814,18 +778,10 @@ public class Controller {
             // RESTABLECER VISTA
             cambiarVistaServicio(cbTservicio.getValue());
 
-            mostrarAlerta(
-                    Alert.AlertType.INFORMATION,
-                    "ÉXITO",
-                    "Todos los datos fueron eliminados correctamente."
-            );
+            mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Todos los datos fueron eliminados correctamente.");
 
         } catch (SQLException e) {
-            mostrarAlerta(
-                    Alert.AlertType.ERROR,
-                    "ERROR",
-                    "No se pudieron eliminar los datos: " + e.getMessage()
-            );
+            mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudieron eliminar los datos: " + e.getMessage());
         }
     }
 
@@ -859,4 +815,61 @@ public class Controller {
         sb.append(date);
         return sb.toString();
     }
+
+
+    // Mostrar precio actualizado de SPeso
+    public void actualizarTotalSPeso(){
+        double peso = spPeso.getValue();
+        EModalidad modalidad = cbModalidad.getValue();
+        double totalParcial = peso * 3500;
+
+        lblFinal.setText(String.valueOf("$"+ sPeso.calculoValorFinal(totalParcial, modalidad)));
+        lblValoBase.setText("$3500");
+        lblDescuento.setText(String.valueOf("-$" + sPeso.calculoDescuento(totalParcial)));
+        lblExpress.setText(String.valueOf("+$" + sPeso.calculoRecargo(modalidad, totalParcial)));
+    }
+
+    // Mostrar precio actualizado de SSeco
+    public void actualizarTotalSSeco(){
+        String categoria = cbCategoria.getValue();
+        EModalidad modalidad = cbModalidad.getValue();
+        int cantidad = spCantidad.getValue();
+
+        if (categoria.contains("$2.500")) {
+            double totalParcial = cantidad * 2500;
+            lblValoBase.setText("$2500");
+            calculoSeco(totalParcial,modalidad);
+        } else if (categoria.contains("$3.000")) {
+            double totalParcial = cantidad * 3000;
+            lblValoBase.setText("$3000");
+            calculoSeco(totalParcial,modalidad);
+        } else if (categoria.contains("$5.000")) {
+            double totalParcial = cantidad * 5000;
+            lblValoBase.setText("$5000");
+            calculoSeco(totalParcial,modalidad);
+        } else if (categoria.contains("$7.000")){
+            double totalParcial = cantidad * 7000;
+            lblValoBase.setText("$7000");
+            calculoSeco(totalParcial,modalidad);
+        } else{
+            lblValoBase.setText("$0");
+            calculoSeco(0,modalidad);
+        }
+    }
+    public void calculoSeco(double totalParcial, EModalidad modalidad){
+
+        lblDescuento.setText(String.valueOf("-$" + sSeco.calculoDescuento(totalParcial)));
+        lblExpress.setText(String.valueOf("+$" + sSeco.calculoRecargo(modalidad, totalParcial)));
+        lblFinal.setText(String.valueOf("$" + sSeco.calculoValorFinal(totalParcial, modalidad)));
+    }
+
+    public void actualizarTotalTabla(){
+        double total = 0;
+        for (Servicio s : listaServicios){
+            total += s.getTotal();
+        }
+        lbltotalServicios.setText(String.valueOf(total));
+        lblOrdenesVisibles.setText(String.valueOf(listaServicios.size()));
+    }
+
 }

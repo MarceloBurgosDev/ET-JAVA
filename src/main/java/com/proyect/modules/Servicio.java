@@ -18,8 +18,8 @@ public abstract class Servicio {
     public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) throws IllegalAccessException {
         setCodigo(codigo);
         this.fechaIngreso = fechaIngreso;
-        this.servicio = servicio;
-        this.modalidad = modalidad;
+        setServicio(servicio);
+        setModalidad(modalidad);
         this.estado = estado;
         setCliente(cliente);
     }
@@ -39,10 +39,26 @@ public abstract class Servicio {
     public void setFechaIngreso(LocalDate fechaIngreso) { this.fechaIngreso = fechaIngreso; }
 
     public ETipoServicio getServicio() { return servicio; }
-    public void setServicio(ETipoServicio servicio) { this.servicio = servicio; }
+    public void setServicio(ETipoServicio servicio) {
+        if(servicio == ETipoServicio.PESO || servicio == ETipoServicio.SECO){
+            this.servicio = servicio;
+        }
+        else {
+            throw new IllegalArgumentException("Debes seleccionar un tipo de servicio para poder crear el servicio.");
+        }
+    }
+
+
 
     public EModalidad getModalidad() { return modalidad; }
-    public void setModalidad(EModalidad modalidad) { this.modalidad = modalidad; }
+    public void setModalidad(EModalidad modalidad) {
+        if(modalidad == EModalidad.NORMAL || modalidad == EModalidad.EXPRESS ){
+            this.modalidad = modalidad;
+        }
+        else {
+            throw new IllegalArgumentException("Debes seleccionar una modalidad para poder registrar un servicio.\nIntenta de nuevo.");
+        }
+    }
 
     public EEstado getEstado() { return estado; }
     public void setEstado(EEstado estado) { this.estado = estado; }

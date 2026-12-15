@@ -11,8 +11,8 @@ public class Cliente {
         setRut(rut);
         setNombres(nombres);
         setApellidos(apellidos);
-        this.email = email;
-        this.telefono = telefono;
+        setEmail(email);
+        setTelefono(telefono);
     }
 
     public Cliente() {}
@@ -58,9 +58,13 @@ public class Cliente {
     public String getEmail() {
         return email;
     }
-
     public void setEmail(String email) {
-        this.email = email;
+        if(email.contains("@")){
+            this.email = email;
+        }
+        else{
+            throw new IllegalArgumentException("El correo ingresado no es valido, por favor ingresa otro");
+        }
     }
 
     public String getTelefono() {
@@ -68,7 +72,12 @@ public class Cliente {
     }
 
     public void setTelefono(String telefono) {
-        this.telefono = telefono;
+        if(telefono.length() <= 12 && !telefono.contains(" ")){
+            this.telefono = telefono;
+        }
+        else {
+            throw new IllegalArgumentException("El telefono no puede ser mayor a 12 digitos o tener espacios, intenta de nuevo.");
+        }
     }
 
     @Override

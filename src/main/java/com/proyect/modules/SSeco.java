@@ -79,4 +79,28 @@ public class SSeco extends Servicio implements ICalculos {
         double recargo = calculoRecargo();
         setTotal(getValorBase() - desc + recargo);
     }
+
+
+
+    public double calculoDescuento(double totalParcial) {
+        if(totalParcial >= 30000){
+            return totalParcial * getDESCUENTO();
+        }
+        return 0;
+    }
+
+    public double calculoRecargo(EModalidad modalidad, double totalParcial) {
+        if(modalidad.equals(EModalidad.EXPRESS)){
+            return totalParcial * getRECARGO();
+        }
+        return 0;
+    }
+
+   public double calculoValorFinal(double totalParcial,EModalidad modalidad) {
+        double desc = calculoDescuento(totalParcial);
+        double recargo = calculoRecargo(modalidad, totalParcial);
+        return totalParcial - desc + recargo;
+    }
+
+
 }
