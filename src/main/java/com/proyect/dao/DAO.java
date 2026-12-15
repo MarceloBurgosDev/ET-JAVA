@@ -420,7 +420,7 @@ public class DAO {
 
         final String sqlSeco = """
         UPDATE servicio_seco
-        SET cantidad = ?,
+            SET cantidad = ?,
             valor_categoria = ?
         WHERE id_servicio = ?
         """;
@@ -570,5 +570,23 @@ public class DAO {
                 crearCliente(rs),
                 rs.getInt("cantidad"),
                 rs.getInt("valor_categoria"));
+    }
+
+    public void cambioEstadoServicio(Servicio s){
+        final String sql = """
+                    UPDATE servicio
+                    SET id_estado = ? 
+                    WHERE id_servicio = ? 
+            """;
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setInt(1, 2);
+            ps.setString(2, s.getCodigo());
+
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

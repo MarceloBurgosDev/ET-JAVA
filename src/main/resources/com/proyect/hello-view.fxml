@@ -289,7 +289,7 @@
                                           <Insets right="10.0" />
                                        </HBox.margin>
                                     </Button>
-                                    <Button fx:id="btnMarcarEntrega" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" text="Marcar entrega" />
+                                    <Button fx:id="btnMarcarEntrega" onAction="#cambioEstadoServicio" alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" prefHeight="26.0" prefWidth="106.0" text="Marcar entrega" />
                                  </children>
                                  <VBox.margin>
                                     <Insets right="20.0" top="5.0" />
