@@ -140,7 +140,7 @@ public class DAO {
             }
             return lista;
 
-        } catch (SQLException | IllegalAccessException e) {
+        } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }

@@ -432,7 +432,7 @@ public class Controller {
             sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
             dao.createPeso(sPeso);
             obtenerDatos();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalAccessException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
@@ -457,7 +457,7 @@ public class Controller {
             dao.createSeco(sSeco);
             listaServicios.add(sSeco);
             obtenerDatos();
-        } catch (IllegalArgumentException | SQLException | IllegalAccessException e) {
+        } catch (IllegalArgumentException | SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
