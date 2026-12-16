@@ -339,36 +339,20 @@ public class DAO {
         }
     }
 
-    public List<Cliente> filtrarCliente(String buscar, int categoria){
+    public List<Cliente> filtrarCliente(String buscar){
         ArrayList<Cliente> lista = new ArrayList<>();
         final String sql = """
                 SELECT * FROM cliente
+                WHERE run like ? OR nombres_cliente LIKE ? OR  apellidos_cliente LIKE ?
                 """;
 
-        String where;
-        String parametro;
-
-        switch (categoria) {
-            case 1 -> {
-                where = "WHERE run LIKE ?";
-                parametro = "%" + buscar + "%";
-            }
-            case 2 -> {
-                where = "WHERE nombres_cliente LIKE ?";
-                parametro = "%" + buscar + "%";
-            }
-            case 3 -> {
-                where = "WHERE apellidos_cliente LIKE ?";
-                parametro = "%" + buscar + "%";
-            }
-            default -> {
-                return lista;
-            }
-        }
+        final String parametro = "%" + buscar + "%";
 
         try (Connection conexion = Conexion.conectar();
-        PreparedStatement ps = conexion.prepareStatement(sql + where)){
+        PreparedStatement ps = conexion.prepareStatement(sql)){
             ps.setString(1, parametro);
+            ps.setString(2, parametro);
+            ps.setString(3, parametro);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

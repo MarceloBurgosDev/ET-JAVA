@@ -52,16 +52,13 @@ public class Controller {
     @FXML private TextField txtCorreo;
     @FXML private TextField txtBusquedaCliente;
 
-    // ---------- ComboBox: Clientes ----------
-    @FXML private ComboBox<String> cbFiltroCliente;
-
     // ---------- Tabla: Clientes ----------
     @FXML private TableView<Cliente> tvClientes;
-    @FXML private TableColumn<?, ?> columRut;
-    @FXML private TableColumn<?, ?> columNombre;
-    @FXML private TableColumn<?, ?> columApellido;
-    @FXML private TableColumn<?, ?> columTelefono;
-    @FXML private TableColumn<?, ?> columCorreo;
+    @FXML private TableColumn<Cliente, String> columRut;
+    @FXML private TableColumn<Cliente, String> columNombre;
+    @FXML private TableColumn<Cliente, String> columApellido;
+    @FXML private TableColumn<Cliente, String> columTelefono;
+    @FXML private TableColumn<Cliente, String> columCorreo;
 
 
     // =====================================================================
@@ -127,7 +124,6 @@ public class Controller {
     public ObservableList<Cliente> listaClientes;
     public ObservableList<String> listaCategoria;
     public ObservableList<String> listaFiltro;
-    public ObservableList<String> listaFiltroCliente;
 
     DAO dao = new DAO();
 
@@ -209,11 +205,6 @@ public class Controller {
         listaFiltro.add("Pendientes");
         listaFiltro.add("Entregados");
 
-        listaFiltroCliente = FXCollections.observableArrayList();
-        listaFiltroCliente.add("Run");
-        listaFiltroCliente.add("Nombre");
-        listaFiltroCliente.add("Apellido");
-
         // TableView
         tvOrdn.setItems(listaServicios);
         tvClientes.setItems(listaClientes);
@@ -224,7 +215,6 @@ public class Controller {
         cbCliente.getItems().setAll(listaClientes);
         cbCategoria.getItems().setAll(listaCategoria);
         cbFiltro.getItems().setAll(listaFiltro);
-        cbFiltroCliente.getItems().setAll(listaFiltroCliente);
 
         // Fijos en datos a ingresar
         txtEstado.setText("PENDIENTE");
@@ -376,34 +366,18 @@ public class Controller {
     // Filtrar clientes
     public void filtrarClientes() {
         String buscar = txtBusquedaCliente.getText();
-        String filtro = cbFiltroCliente.getValue();
 
         if (buscar.isEmpty()) {
             listaClientes.setAll(dao.obtenerDataCliente());
             return;
         }
-        if (filtro == null) {
-            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar una categoría de búsqueda.");
-            return;
-        }
 
-        int categoria;
-        switch (filtro) {
-            case "Run" -> categoria = 1;
-            case "Nombre" -> categoria = 2;
-            case "Apellido" -> categoria = 3;
-            default -> {
-                return;
-            }
-        }
-
-        listaClientes.setAll(dao.filtrarCliente(buscar, categoria));
+        listaClientes.setAll(dao.filtrarCliente(buscar));
     }
 
     // Limpiar filtro de clientes
     public void limpiarFiltroCliente() {
         txtBusquedaCliente.clear();
-        cbFiltroCliente.getSelectionModel().clearSelection();
         listaClientes.setAll(dao.obtenerDataCliente());
     }
 

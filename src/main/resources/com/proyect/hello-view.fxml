@@ -334,7 +334,7 @@
                               </Label>
                               <HBox prefHeight="26.0" prefWidth="244.0">
                                  <children>
-                                    <Label prefHeight="18.0" prefWidth="150.0" text="rut" />
+                                    <Label prefHeight="18.0" prefWidth="150.0" text="Run" />
                                     <TextField fx:id="txtRut" promptText="12345678-k" />
                                  </children>
                                  <VBox.margin>
@@ -377,7 +377,7 @@
                                     <Insets top="5.0" />
                                  </VBox.margin>
                               </HBox>
-                              <Label prefHeight="18.0" prefWidth="267.0" text="RUT de 9 a 10 caracteres, sin puntos y con guion.">
+                              <Label prefHeight="18.0" prefWidth="267.0" text="RUN de 9 a 10 caracteres, sin puntos y con guion.">
                                  <VBox.margin>
                                     <Insets bottom="10.0" top="10.0" />
                                  </VBox.margin>
@@ -410,12 +410,7 @@
                               </Label>
                               <HBox prefHeight="33.0" prefWidth="700.0">
                                  <children>
-                                    <TextField fx:id="txtBusquedaCliente" prefHeight="26.0" prefWidth="434.0" promptText="RUT, nombre o apellido" />
-                                    <ComboBox fx:id="cbFiltroCliente" prefHeight="26.0" prefWidth="90.0">
-                                       <HBox.margin>
-                                          <Insets left="10.0" />
-                                       </HBox.margin>
-                                    </ComboBox>
+                                    <TextField fx:id="txtBusquedaCliente" prefHeight="26.0" prefWidth="434.0" promptText="RUN, Nombre o Apellido" />
                                     <Button fx:id="btnBuscarCliente" mnemonicParsing="false" onAction="#filtrarClientes" prefHeight="26.0" prefWidth="60.0" text="Buscar">
                                        <HBox.margin>
                                           <Insets left="10.0" />
@@ -433,7 +428,7 @@
                               </HBox>
                               <TableView fx:id="tvClientes" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="373.0" prefWidth="700.0">
                                  <columns>
-                                    <TableColumn fx:id="columRut" prefWidth="100.0" text="Rut" />
+                                    <TableColumn fx:id="columRut" prefWidth="100.0" text="Run" />
                                     <TableColumn fx:id="columNombre" prefWidth="100.0" text="Nombres" />
                                     <TableColumn fx:id="columApellido" prefWidth="150.0" text="Apellidos" />
                                     <TableColumn fx:id="columTelefono" minWidth="-Infinity" prefWidth="150.0" text="Telefono" />
