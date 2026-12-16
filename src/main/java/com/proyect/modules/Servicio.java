@@ -69,7 +69,7 @@ public abstract class Servicio {
             this.cliente = cliente;
         }
         else{
-            throw new IllegalArgumentException("ERROR: Se le debe asignar un cliente para poder registrar un servicio, por favor intenta de nuevo.");
+            throw new IllegalArgumentException("Se le debe asignar un cliente para poder registrar un servicio, por favor intenta de nuevo.");
         }
     }
 

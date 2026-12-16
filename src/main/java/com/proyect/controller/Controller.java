@@ -179,6 +179,7 @@ public class Controller {
         spCantidad.setEditable(false);
         spPeso.setEditable(false);
 
+        // Actualizar totales segun tipo de modalidad.
         cbModalidad.valueProperty().addListener((obs, antiguo, nuevo)->{
             if (nuevo != null) {
                 if (cbTservicio.getValue() == ETipoServicio.SECO) {
@@ -260,32 +261,8 @@ public class Controller {
     // Crear cliente
     public void crearUsuario() {
 
-        // Validar campos vacíos
-        if (txtRut.getText().isEmpty() || txtNombre.getText().isEmpty()
-                || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty()
-                || txtTelefono.getText().isEmpty()) {
-
-            mostrarAlerta(Alert.AlertType.WARNING, "ATENCIÓN", "Todos los campos son obligatorios.");
-            return;
-        }
-
-        // Validar nombre y apellido
-        if (!txtNombre.getText().matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")
-                || !txtApellido.getText().matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
-
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El nombre y apellido solo deben contener letras.");
-            return;
-        }
-
-        // Validar teléfono
-        if (!txtTelefono.getText().matches("[+]+[0-9]+")) {
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El teléfono solo debe contener números.");
-            return;
-        }
-
         // Validar duplicados
         for (Cliente cl : listaClientes) {
-
             if (cl.getRut().equalsIgnoreCase(txtRut.getText())) {
                 mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El RUT ya existe.");
                 return;
@@ -313,11 +290,8 @@ public class Controller {
             );
 
             dao.insertCliente(cliente);
-
             mostrarAlerta(Alert.AlertType.INFORMATION, "ÉXITO", "Cliente creado correctamente.");
-
             obtenerDatos();
-
             cbCliente.setItems(listaClientes);
 
         } catch (IllegalArgumentException e) {
@@ -348,11 +322,7 @@ public class Controller {
     public void guardarModificacionCliente() {
         Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un cliente."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar un cliente.");
             return;
         }
         try {
@@ -365,27 +335,16 @@ public class Controller {
             );
             boolean modificado = dao.modificarCliente(clienteModificado);
             if (modificado) {
-                mostrarAlerta(
-                        Alert.AlertType.INFORMATION,
-                        "ÉXITO",
-                        "Cliente modificado correctamente."
-                );
+                mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Cliente modificado correctamente.");
 
                 obtenerDatos();
                 cbCliente.getItems().setAll(listaClientes);
                 limpiarDatos();
             } else {
-                mostrarAlerta(
-                        Alert.AlertType.WARNING,
-                        "ATENCIÓN",
-                        "No se pudo encontrar el cliente."
-                );
+                mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","No se pudo encontrar el cliente.");
             }
 
-        } catch (IllegalArgumentException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
-
-        } catch (SQLException e) {
+        } catch (IllegalArgumentException | SQLException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }
@@ -394,11 +353,7 @@ public class Controller {
     public void eliminarCliente() {
         Cliente seleccionado = tvClientes.getSelectionModel().getSelectedItem();
         if (seleccionado == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCIÓN",
-                    "Debe seleccionar un cliente para eliminar."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar un cliente para eliminar.");
             return;
         }
         Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
@@ -414,17 +369,11 @@ public class Controller {
 
                     cbCliente.getItems().setAll(listaClientes);
 
-                    mostrarAlerta(
-                            Alert.AlertType.INFORMATION,
-                            "ÉXITO",
-                            "Cliente eliminado correctamente."
+                    mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Cliente eliminado correctamente."
                     );
                 }
             } catch (SQLException e) {
-                mostrarAlerta(
-                        Alert.AlertType.ERROR,
-                        "ERROR",
-                        "No se pudo eliminar el cliente. Puede tener servicios asociados."
+                mostrarAlerta( Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el cliente. Puede tener servicios asociados."
                 );
             }
         }
@@ -440,11 +389,7 @@ public class Controller {
             return;
         }
         if (filtro == null) {
-            mostrarAlerta(
-                    Alert.AlertType.WARNING,
-                    "ATENCION",
-                    "Debe seleccionar una categoria de busqueda."
-            );
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCION","Debe seleccionar una categoria de busqueda.");
             return;
         }
 
@@ -458,9 +403,7 @@ public class Controller {
             }
         }
 
-        listaClientes.setAll(
-                dao.filtrarCliente(buscar, categoria)
-        );
+        listaClientes.setAll(dao.filtrarCliente(buscar, categoria));
     }
 
     // Limpiar filtro de clientes
@@ -884,6 +827,7 @@ public class Controller {
         cbModalidad.getSelectionModel().clearSelection();
 
         cbCliente.setDisable(false);
+        txtRut.setEditable(true);
     }
 
     // Alertas
