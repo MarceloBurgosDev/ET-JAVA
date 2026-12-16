@@ -176,6 +176,18 @@ public class Controller {
         spPeso.valueProperty().addListener((obs, antiguo, nuevo) -> {
             actualizarTotalSPeso();
         });
+        spCantidad.setEditable(false);
+        spPeso.setEditable(false);
+
+        cbModalidad.valueProperty().addListener((obs, antiguo, nuevo)->{
+            if (nuevo != null) {
+                if (cbTservicio.getValue() == ETipoServicio.SECO) {
+                    actualizarTotalSSeco();
+                } else {
+                    actualizarTotalSPeso();
+                }
+            }
+        });
         spCantidad.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 100, 0, 1));
         spCantidad.valueProperty().addListener((obs, antiguo, nuevo)->{
             actualizarTotalSSeco();
@@ -247,24 +259,72 @@ public class Controller {
 
     // Crear cliente
     public void crearUsuario() {
+
+        // Validar campos vacíos
+        if (txtRut.getText().isEmpty() || txtNombre.getText().isEmpty()
+                || txtApellido.getText().isEmpty() || txtCorreo.getText().isEmpty()
+                || txtTelefono.getText().isEmpty()) {
+
+            mostrarAlerta(Alert.AlertType.WARNING, "ATENCIÓN", "Todos los campos son obligatorios.");
+            return;
+        }
+
+        // Validar nombre y apellido
+        if (!txtNombre.getText().matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")
+                || !txtApellido.getText().matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El nombre y apellido solo deben contener letras.");
+            return;
+        }
+
+        // Validar teléfono
+        if (!txtTelefono.getText().matches("[+]+[0-9]+")) {
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El teléfono solo debe contener números.");
+            return;
+        }
+
+        // Validar duplicados
         for (Cliente cl : listaClientes) {
-            if (cl.getRut().equals(txtRut.getText())) {
-                mostrarAlerta(Alert.AlertType.ERROR, "ERROR: El run ya existe", "Run ingresado ya existe en la base de datos.\nIntente con otro run.");
-            } else if (cl.getEmail().equals(txtCorreo.getText())) {
-                mostrarAlerta(Alert.AlertType.ERROR, "ERROR: Email ya existente", "El email ingresado ya existe en la base de datos.\nIntente con otro email.");
+
+            if (cl.getRut().equalsIgnoreCase(txtRut.getText())) {
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El RUT ya existe.");
+                return;
+            }
+
+            if (cl.getEmail().equalsIgnoreCase(txtCorreo.getText())) {
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El correo ya existe.");
+                return;
+            }
+
+            if (cl.getTelefono().equals(txtTelefono.getText())) {
+                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El teléfono ya existe.");
+                return;
             }
         }
+
+        // Crear cliente
         try {
-            cliente = new Cliente(txtRut.getText(), txtNombre.getText(), txtApellido.getText(), txtCorreo.getText(), txtTelefono.getText());
+            cliente = new Cliente(
+                    txtRut.getText(),
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    txtTelefono.getText()
+            );
+
             dao.insertCliente(cliente);
-            mostrarAlerta(Alert.AlertType.CONFIRMATION, "EXITO", "Se ha creado corerctamente el cliente");
-            listaClientes.add(cliente);
+
+            mostrarAlerta(Alert.AlertType.INFORMATION, "ÉXITO", "Cliente creado correctamente.");
+
             obtenerDatos();
-            cbCliente.getItems().setAll(listaClientes);
+
+            cbCliente.setItems(listaClientes);
+
         } catch (IllegalArgumentException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR AL CREAR CLIENTE", e.getMessage());
         }
     }
+
 
     // Cargar cliente seleccionado en el formulario
     public void seleccionarCliente() {
@@ -491,6 +551,22 @@ public class Controller {
         vbDatosPeso.setVisible(!esSeco);
         vbDatosPeso.setManaged(!esSeco);
         vbDatosPeso.setDisable(esSeco);
+
+        if (esSeco){
+            //Reiniciar datos de peso
+            spPeso.getValueFactory().setValue(0.0);
+        }else {
+            //Reiniciar datos de seco
+            spCantidad.getValueFactory().setValue(0);
+            cbCategoria.getSelectionModel().clearSelection();
+        }
+        //reiniciar los labels de los precios
+        lblValoBase.setText("$0");
+        lblExpress.setText("$0");
+        lblDescuento.setText("$0");
+        lblTotal.setText("$0");
+        lblFinal.setText("$0");
+
     }
 
     // Cargar servicio seleccionado en el formulario
@@ -806,6 +882,8 @@ public class Controller {
         cbCliente.getSelectionModel().clearSelection();
         cbCategoria.getSelectionModel().clearSelection();
         cbModalidad.getSelectionModel().clearSelection();
+
+        cbCliente.setDisable(false);
     }
 
     // Alertas
@@ -843,22 +921,30 @@ public class Controller {
         EModalidad modalidad = cbModalidad.getValue();
         int cantidad = spCantidad.getValue();
 
+        if (categoria == null){
+            return;
+        }
+
         if (categoria.contains("$2.500")) {
             double totalParcial = cantidad * 2500;
             lblValoBase.setText("$2500");
             calculoSeco(totalParcial,modalidad);
+
         } else if (categoria.contains("$3.000")) {
             double totalParcial = cantidad * 3000;
             lblValoBase.setText("$3000");
             calculoSeco(totalParcial,modalidad);
+
         } else if (categoria.contains("$5.000")) {
             double totalParcial = cantidad * 5000;
             lblValoBase.setText("$5000");
             calculoSeco(totalParcial,modalidad);
+
         } else if (categoria.contains("$7.000")){
             double totalParcial = cantidad * 7000;
             lblValoBase.setText("$7000");
             calculoSeco(totalParcial,modalidad);
+
         } else{
             lblValoBase.setText("$0");
             calculoSeco(0,modalidad);
