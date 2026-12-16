@@ -17,7 +17,7 @@ public class SSeco extends Servicio implements ICalculos {
 
     // Constructor
     public SSeco() {}
-    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int cantidad, int valorCategoria) throws IllegalAccessException {
+    public SSeco(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente, int cantidad, int valorCategoria) throws IllegalArgumentException {
         super(codigo, fechaIngreso, servicio, modalidad, estado, cliente);
         setValorCategoria(valorCategoria);
         setCantidad(cantidad);

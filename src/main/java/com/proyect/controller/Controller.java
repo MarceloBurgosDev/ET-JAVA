@@ -432,7 +432,7 @@ public class Controller {
             sPeso = new SPeso(codigo, date, ETipoServicio.PESO, modalidad, EEstado.PENDIENTE, cliente, peso);
             dao.createPeso(sPeso);
             obtenerDatos();
-        } catch (IllegalArgumentException | IllegalAccessException e) {
+        } catch (IllegalArgumentException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
         }
     }

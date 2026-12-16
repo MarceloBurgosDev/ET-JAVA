@@ -15,7 +15,7 @@ public abstract class Servicio {
     // Constructor
     public Servicio() {}
 
-    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) throws IllegalAccessException {
+    public Servicio(String codigo, LocalDate fechaIngreso, ETipoServicio servicio, EModalidad modalidad, EEstado estado, Cliente cliente) throws IllegalArgumentException {
         setCodigo(codigo);
         this.fechaIngreso = fechaIngreso;
         setServicio(servicio);
@@ -26,12 +26,12 @@ public abstract class Servicio {
 
     // Getters y Setters
     public String getCodigo() { return codigo; }
-    public void setCodigo(String codigo) throws IllegalAccessException {
+    public void setCodigo(String codigo) throws IllegalArgumentException {
         if(!codigo.isEmpty() && codigo != null){
             this.codigo = codigo;
         }
         else {
-            throw new IllegalAccessException("El codigo no puede ser nulo o vacio, ingresa un codigo.");
+            throw new IllegalArgumentException("El codigo no puede ser nulo o vacio, ingresa un codigo.");
         }
     }
 
