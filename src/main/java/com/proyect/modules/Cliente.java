@@ -67,10 +67,10 @@ public class Cliente {
         return telefono;
     }
     public void setTelefono(String telefono) {
-        if (!telefono.matches("\\+569[0-9]{8}") && (telefono.length() != 12)) {
-            throw new IllegalArgumentException("El teléfono solo debe contener números con un total de 12 caracteres.");
+        if (telefono == null || !telefono.trim().matches("\\+569[0-9]{8}")) {
+            throw new IllegalArgumentException("El teléfono debe tener el formato +569XXXXXXXX.");
         }
-        this.telefono = telefono;
+        this.telefono = telefono.trim();
     }
 
     @Override

@@ -147,7 +147,7 @@ public class Controller {
         cbTservicio.getItems().setAll(ETipoServicio.values());
 
         // Evento para cambio de VBOX
-            cbTservicio.valueProperty().addListener((obs, anterior, nuevo) -> {
+        cbTservicio.valueProperty().addListener((obs, anterior, nuevo) -> {
             if (nuevo != null) {
                 cambiarVistaServicio(nuevo);
             }
@@ -272,11 +272,6 @@ public class Controller {
                 mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El correo ya existe.");
                 return;
             }
-
-            if (cl.getTelefono().equals(txtTelefono.getText())) {
-                mostrarAlerta(Alert.AlertType.ERROR, "ERROR", "El teléfono ya existe.");
-                return;
-            }
         }
 
         // Crear cliente
@@ -292,7 +287,7 @@ public class Controller {
             dao.insertCliente(cliente);
             mostrarAlerta(Alert.AlertType.INFORMATION, "ÉXITO", "Cliente creado correctamente.");
             obtenerDatos();
-            cbCliente.setItems(listaClientes);
+            cbCliente.getItems().setAll(listaClientes);;
 
         } catch (IllegalArgumentException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "ERROR AL CREAR CLIENTE", e.getMessage());
@@ -336,7 +331,6 @@ public class Controller {
             boolean modificado = dao.modificarCliente(clienteModificado);
             if (modificado) {
                 mostrarAlerta(Alert.AlertType.INFORMATION,"ÉXITO","Cliente modificado correctamente.");
-
                 obtenerDatos();
                 cbCliente.getItems().setAll(listaClientes);
                 limpiarDatos();
@@ -345,7 +339,7 @@ public class Controller {
             }
 
         } catch (IllegalArgumentException | SQLException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al modificar cliente", e.getMessage());
         }
     }
 
@@ -389,7 +383,7 @@ public class Controller {
             return;
         }
         if (filtro == null) {
-            mostrarAlerta(Alert.AlertType.WARNING,"ATENCION","Debe seleccionar una categoria de busqueda.");
+            mostrarAlerta(Alert.AlertType.WARNING,"ATENCIÓN","Debe seleccionar una categoría de búsqueda.");
             return;
         }
 
@@ -452,7 +446,7 @@ public class Controller {
 
         String categoria = cbCategoria.getValue();
         if(categoria == null){
-            mostrarAlerta(Alert.AlertType.ERROR, "ERROR PARA CREAR SERVICIO", "La categoria no puede ser nula, debes seleccionar una.");
+            mostrarAlerta(Alert.AlertType.ERROR, "ERROR PARA CREAR SERVICIO", "La categoría no puede ser nula, debes seleccionar una.");
             return;
         }
         Cliente cliente = cbCliente.getValue();
@@ -652,7 +646,7 @@ public class Controller {
                 }
             }
             else {
-                mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: Este servicio esta catalogado como 'Entregado'");
+                mostrarAlerta(Alert.AlertType.ERROR,"ERROR","No se pudo eliminar el servicio: Este servicio está catalogado como 'Entregado'");
             }
         }
     }
@@ -667,7 +661,7 @@ public class Controller {
                 alerta.setHeaderText("¿Está seguro de marcar este servicio como entregado?");
                 alerta.setContentText(
                         "Se asignará el servicio como entregado.\n" +
-                        "Esta acción no se puede deshacer."
+                                "Esta acción no se puede deshacer."
                 );
                 if (alerta.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
                     return;
@@ -676,7 +670,7 @@ public class Controller {
                     s.cambioEstado();
                     dao.cambioEstadoServicio(s);
                     obtenerDatos();
-                    mostrarAlerta(Alert.AlertType.INFORMATION, "EXITO", "El servicio " + s.getCodigo() + " ha sido registrado como entregado.");
+                    mostrarAlerta(Alert.AlertType.INFORMATION, "ÉXITO", "El servicio " + s.getCodigo() + " ha sido registrado como entregado.");
                 } catch (IllegalArgumentException e) {
                     mostrarAlerta(Alert.AlertType.ERROR, "ERROR", e.getMessage());
                 }
@@ -912,5 +906,4 @@ public class Controller {
 
     public void mostrarClientes() {
         clientesEnTabla.setText(String.valueOf(listaClientes.size()) + " Clientes registrados.");
-    }
-}
+    }}

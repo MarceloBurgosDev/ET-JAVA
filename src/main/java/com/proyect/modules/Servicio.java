@@ -64,13 +64,11 @@ public abstract class Servicio {
     public void setEstado(EEstado estado) { this.estado = estado; }
 
     public Cliente getCliente() { return cliente; }
-    public void setCliente(Cliente cliente) throws IllegalArgumentException {
-        if (cliente != null){
-            this.cliente = cliente;
-        }
-        else{
+    public void setCliente(Cliente cliente) {
+        if (cliente == null) {
             throw new IllegalArgumentException("Se le debe asignar un cliente para poder registrar un servicio, por favor intenta de nuevo.");
         }
+        this.cliente = cliente;
     }
 
     public String getNombreCliente() {
