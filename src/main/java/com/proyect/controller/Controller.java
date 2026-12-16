@@ -414,6 +414,30 @@ public class Controller {
 
     // Botón registrar: elige según el tipo de servicio
     public void selectServicio() throws SQLException, IOException {
+
+        String codigo = txtCodigo.getText().trim();
+
+        // Validar código vacío
+        if (codigo.isEmpty()) {
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "ATENCIÓN",
+                    "Debe ingresar un código para el servicio."
+            );
+            return;
+        }
+
+        // Validar código duplicado
+        if (dao.existeCodigoServicio(codigo)) {
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "CÓDIGO DUPLICADO",
+                    "Ya existe un servicio registrado con el código: " + codigo
+            );
+            return;
+        }
+
+        // Crear servicio según su tipo
         if (cbTservicio.getValue() == ETipoServicio.PESO) {
             crearSPeso();
         } else {

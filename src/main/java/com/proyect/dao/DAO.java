@@ -145,6 +145,30 @@ public class DAO {
         }
     }
 
+    // VERIFICAR SI EXISTE UN CÓDIGO DE SERVICIO
+    public boolean existeCodigoServicio(String codigo) throws SQLException {
+
+        final String sql = """
+        SELECT COUNT(*) 
+        FROM servicio
+        WHERE id_servicio = ?
+        """;
+
+        try (Connection conexion = Conexion.conectar();
+             PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setString(1, codigo);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // Obtener todos los servicios en una sola lista
     public List<Servicio> obtenerTodosServicios() {
         List<Servicio> todos = new ArrayList<>();
